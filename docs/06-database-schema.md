@@ -24,4 +24,4 @@ model Site { id String @id @default(cuid()); partnerId String; partner User @rel
 model AuditEvent { id String @id @default(cuid()); actorId String; entityType String; entityId String; action String; oldValue Json?; newValue Json?; createdAt DateTime @default(now()); @@index([entityType, entityId, createdAt]) }
 ```
 
-This is a draft; final schema must include OTP, applications, content, attribution, full audit relations, and actor relations for bonus setting and approval.
+Phase 1 contains the User, OtpCode, Session, and AuditLog foundation. Phase 2 adds the partner-management migration for User.isTrusted and uses AuditLog for trusted-flag, profile, and account-status changes. This is a draft; final schema must include OTP, applications, content, attribution, full audit relations, and actor relations for bonus setting and approval.
