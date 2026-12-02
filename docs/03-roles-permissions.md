@@ -1,0 +1,20 @@
+# Roles and permissions
+
+| Action | Owner/Admin | Partner | Public visitor |
+|---|---:|---:|---:|
+| Sign in with OTP | Yes | Yes | No |
+| View own profile | Yes | Yes | No |
+| Manage admins/partners | Yes | No | No |
+| Submit a lead/site | Yes, for any partner | Yes, self only | No |
+| View site details | All | Own sites only | No |
+| Approve/reject a site | Yes | No | No |
+| Mark completed | Yes | No | No |
+| Record customer payment | Yes | No | No |
+| Configure/assign bonus amount | Yes | No | No |
+| Mark bonus paid | Yes | No | No |
+| View audit log | Yes | No | No |
+| Edit portfolio photos/testimonials | Yes | No | No |
+| View public portfolio | No login | No login | Yes |
+| Submit partner application | No login | No | Yes |
+
+Authorization is enforced in backend handlers and database access, not only by hiding UI controls. Admin actions are themselves audit-logged where they change business state.
