@@ -2,7 +2,7 @@
 
 ## Tables and key fields
 
-- User: id, role (OWNER, ADMIN, PARTNER), name, mobile, address, status, timestamps. No partner-level bonus field.
+- User: id, role (OWNER, ADMIN, PARTNER), name, mobile, address, isTrusted boolean default false, status, timestamps. No partner-level bonus amount field.
 - OtpChallenge: id, mobile, provider reference, expiresAt, attempts, consumedAt, createdAt.
 - PartnerApplication: id, name, mobile, address, OTP verification status, owner verification-call notes, KYC result, rejection reason, status, reviewedBy, reviewedAt.
 - Site: id, partnerId, customerName, customerMobile, address, approximateLength, workType, notes, status, selfReferral, submittedBy, approvedBy, approvedAt, completedAt, paymentConfirmedAt, bonusAmount nullable, bonusSetBy, bonusSetAt, bonusStatus, bonusApprovedBy, bonusApprovedAt, earlyApproval, bonusPaidAt, bonusPaidBy, createdAt, updatedAt.
@@ -11,7 +11,7 @@
 
 ## Relations and indexes
 
-User has many Site and AuditEvent; Site belongs to a partner and owns its bonus fields; PartnerApplication may become a User. Add unique normalized mobile indexes, (partnerId, createdAt), status indexes, and audit (entityType, entityId, createdAt). Duplicate customer mobile uniqueness is transactional. Bonus actor fields reference Owner/Admin users.
+User has many Site and AuditEvent; Site belongs to a partner and owns its bonus fields; PartnerApplication may become a User. Add unique normalized mobile indexes, (partnerId, createdAt), status indexes, and audit (entityType, entityId, createdAt). Duplicate customer mobile uniqueness is transactional. Only Owner/Admin may update isTrusted; the change is audited.
 
 ## Draft Prisma schema
 
@@ -19,7 +19,7 @@ User has many Site and AuditEvent; Site belongs to a partner and owns its bonus 
 enum Role { OWNER ADMIN PARTNER }
 enum SiteStatus { SUBMITTED APPROVED REJECTED COMPLETED PAID }
 enum BonusStatus { NOT_DUE ON_HOLD APPROVED PAID }
-model User { id String @id @default(cuid()); role Role; name String; mobile String @unique; address String?; sites Site[]; createdAt DateTime @default(now()); updatedAt DateTime @updatedAt }
+model User { id String @id @default(cuid()); role Role; name String; mobile String @unique; address String?; isTrusted Boolean @default(false); sites Site[]; createdAt DateTime @default(now()); updatedAt DateTime @updatedAt }
 model Site { id String @id @default(cuid()); partnerId String; partner User @relation(fields: [partnerId], references: [id]); customerName String; customerMobile String; address String; approximateLength String; workType String; notes String?; status SiteStatus @default(SUBMITTED); selfReferral Boolean @default(false); paymentConfirmedAt DateTime?; bonusAmount Int?; bonusSetBy String?; bonusSetAt DateTime?; bonusStatus BonusStatus @default(NOT_DUE); bonusApprovedBy String?; bonusApprovedAt DateTime?; earlyApproval Boolean @default(false); bonusPaidAt DateTime?; bonusPaidBy String?; createdAt DateTime @default(now()); updatedAt DateTime @updatedAt; @@index([partnerId, createdAt]); @@index([customerMobile]) }
 model AuditEvent { id String @id @default(cuid()); actorId String; entityType String; entityId String; action String; oldValue Json?; newValue Json?; createdAt DateTime @default(now()); @@index([entityType, entityId, createdAt]) }
 ```

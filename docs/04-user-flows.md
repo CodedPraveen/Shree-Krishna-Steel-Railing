@@ -36,12 +36,15 @@ flowchart TD
 ```mermaid
 flowchart LR
  A[Payment recorded: paymentConfirmedAt] --> B[NOT_DUE]
- B --> C[ON_HOLD until paymentConfirmedAt + 7 days]
- C --> D{Owner/Admin approves?}
- D -- Early approval --> E[APPROVED; audit early approval]
- D -- After hold --> E
- E --> F[Owner pays offline]
- F --> G[PAID; audit-log]
+ B --> C{Partner isTrusted?}
+ C -- Yes --> E[APPROVED immediately]
+ C -- No --> D[ON_HOLD until paymentConfirmedAt + 7 days]
+ D --> F{Owner/Admin approves?}
+ F -- Early approval --> E2[APPROVED; audit early approval]
+ F -- After hold --> E2
+ E --> G[Owner pays offline]
+ E2 --> G
+ G --> H[PAID; audit-log]
 ```
 
-Partners see “on hold until <date>” and never see the approve action. Owner notification is sent after submission and contains all submitted fields plus the partner mobile. Automatic WhatsApp notification is Phase 4.
+Partners never see or change `isTrusted`, are not told they are trusted, and never see the approve action. They see only the bonus status; normal partners see “on hold until <date>”. Owner notification is sent after submission and contains all submitted fields plus the partner mobile. Automatic WhatsApp notification is Phase 4.
