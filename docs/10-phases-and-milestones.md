@@ -6,6 +6,12 @@ Scope: repo, Next.js, Prisma + Supabase, roles and permissions, mobile OTP login
 
 Deliverables: environments, migrations, session/auth foundation, role guards, CI/deploy, health check. Acceptance: owner/admin/partner can authenticate in a non-production environment and unauthorized access is blocked. Dependencies: hosting, database, OTP provider decision.
 
+Phase 1 acceptance status: [x] Next.js App Router + TypeScript + Tailwind; [x] Prisma schema, migration workflow, and owner seed; [x] mobile OTP foundation with hashed five-minute codes, five attempts, generic unknown-mobile response, provider abstraction, and rate limits; [x] secure cookie sessions and logout; [x] middleware plus server-side role checks; [x] owner/admin user management with role restrictions; [x] login, partner placeholder, and admin placeholder pages; [x] required audit events; [x] unit foundation tests; [x] lint, formatting, typecheck, CI workflow, and local README instructions.
+
+### Phase 1 deployment notes
+
+Use Supabase Postgres for `DATABASE_URL` and run the first Prisma migration from a controlled environment. Deploy the Next.js app with AWS Amplify Hosting, configure the build command `npm run build`, and add `DATABASE_URL`, `SESSION_SECRET`, `OWNER_NAME`, and `OWNER_MOBILE` as Amplify environment variables. Run the owner seed once against the intended environment. Configure separate Amplify branches and Supabase projects or credentials for preview and production. The production SMS provider remains stubbed until India DLT registration and provider credentials are approved.
+
 ## Phase 2: Core flow
 
 Scope: partner management, site submission, owner verification, completion, payment record, bonus + seven-day wait, audit log, admin dashboard, partner dashboard.
