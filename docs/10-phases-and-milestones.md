@@ -16,7 +16,7 @@ Use Supabase Postgres for `DATABASE_URL` and run the first Prisma migration from
 
 Scope: partner management, site submission, owner verification, completion, payment record, bonus + seven-day wait, audit log, admin dashboard, partner dashboard.
 
-Acceptance: a site can move through the documented lifecycle; duplicate mobiles are blocked; Owner/Admin can set a per-site free-entry bonus; bonus moves NOT_DUE -> ON_HOLD -> APPROVED -> PAID; early approval is audited; partners see only their records and hold-until dates. Dependencies: Phase 1 and confirmed open questions affecting KYC.
+Acceptance: [x] Owner/Admin partner management page lists searchable partners with name, mobile, address, status, and isTrusted; [x] partner detail edits name/address and enables/disables accounts; [x] only Owner/Admin can change isTrusted and the change is audited; [x] disabling removes active sessions. Remaining Phase 2 acceptance: a site can move through the documented lifecycle; duplicate mobiles are blocked; Owner/Admin can set a per-site free-entry bonus; bonus moves NOT_DUE -> ON_HOLD -> APPROVED -> PAID; early approval is audited; partners see only their records and hold-until dates. Dependencies: Phase 1 and confirmed open questions affecting KYC.
 
 ## Phase 3: Public website and content manager
 
