@@ -18,6 +18,10 @@ Use route handlers or server actions with the same domain-service contract. All 
 | `GET /api/admin/audit` | entity/date filters | paginated audit events |
 | `POST /api/partner-applications` | applicant/KYC-minimum fields | pending application |
 | `POST /api/admin/partners` | name, mobile, address | partner |
+| `GET /api/admin/partners` | optional name/mobile query | Owner/Admin partner list; includes status and isTrusted |
+| `GET /api/admin/partners/:id` | — | Owner/Admin partner detail |
+| `PATCH /api/admin/partners/:id` | name, address | updated partner + audit event |
+| `POST /api/admin/partners/:id` | isTrusted or status | Owner/Admin-only trusted/status change + audit event; disabling deletes active sessions |
 | `PATCH /api/admin/content/*` | photo/testimonial fields | published content |
 
 Errors use stable codes: `UNAUTHENTICATED`, `FORBIDDEN`, `VALIDATION_ERROR`, `DUPLICATE_CUSTOMER_MOBILE`, `INVALID_TRANSITION`, `BONUS_PAYMENT_REQUIRED`, `BONUS_HOLD_ACTIVE`, `OTP_RATE_LIMITED`, `NOT_FOUND`, and `CONFLICT`. Mutating state uses transactions and creates audit events in the same transaction.

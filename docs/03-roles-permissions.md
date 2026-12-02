@@ -5,6 +5,10 @@
 | Sign in with OTP | Yes | Yes | No |
 | View own profile | Yes | Yes | No |
 | Manage admins/partners | Yes | No | No |
+| View/search partner records | Yes | No | No |
+| Edit partner name/address | Yes | No | No |
+| Enable/disable partner account | Yes | No | No |
+| Change partner trusted flag | Yes | No | No |
 | Submit a lead/site | Yes, for any partner | Yes, self only | No |
 | View site details | All | Own sites only | No |
 | Approve/reject a site | Yes | No | No |
