@@ -36,7 +36,7 @@ prisma/schema.prisma  tests/unit/  tests/integration/  tests/e2e/
 
 ## Environments
 
-Use local development, preview/staging, and production. Each has separate database, storage bucket/policies, OTP credentials, WhatsApp credentials, and analytics identifiers. Secrets are environment variables or a managed secret store. Production uses Supabase Postgres/Storage plus AWS Amplify Hosting for the Next.js app. Amplify needs a connected repository, build settings, environment variables/secrets, separate preview/production configuration, custom domain/DNS, and monitoring.
+Use local development, preview/staging, and production. Each has separate database, storage bucket/policies, OTP credentials, WhatsApp credentials, and analytics identifiers. Secrets are environment variables or a managed secret store. Development and testing use Vercel Hobby with test data only. Production uses Supabase Postgres/Storage plus Vercel; Vercel Hobby is non-commercial, so before launch with real partners and customers the project must upgrade to Vercel Pro or move to another host.
 
 ## Localization
 
