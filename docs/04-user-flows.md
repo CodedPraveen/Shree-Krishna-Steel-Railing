@@ -8,9 +8,10 @@ stateDiagram-v2
     Submitted --> Approved: owner approves
     Submitted --> Rejected: owner rejects
     Approved --> Completed: owner marks work complete
-    Completed --> Paid: owner records customer payment
-    Paid --> BonusDue: eligibility calculated
-    BonusDue --> BonusPaid: owner records offline payout
+    Completed --> Paid: owner records paymentConfirmedAt
+    Paid --> OnHold: bonus set; hold begins
+    OnHold --> BonusApproved: owner/admin approves after hold or early
+    BonusApproved --> BonusPaid: owner records offline payout
     Rejected --> [*]
     BonusPaid --> [*]
 ```
@@ -22,23 +23,25 @@ The submission contains customer name, mobile, address, approximate length (free
 ```mermaid
 flowchart TD
  A[Owner creates partner] --> P[Partner approved]
- B[Public self-apply] --> C[Owner calls and verifies]
- C --> D{KYC checks pass}
- D -- No --> E[Reject or leave pending]
- D -- Yes --> P
- P --> F[Partner logs in with mobile OTP]
+ B[Public self-apply] --> C[OTP-verified mobile]
+ C --> D[Owner verification call with notes]
+ D --> E{Mandatory KYC complete}
+ E -- No --> F[Reject with short reason]
+ E -- Yes --> P
+ P --> G[Partner logs in with mobile OTP]
 ```
 
 ## Bonus payout
 
 ```mermaid
 flowchart LR
- A[Payment recorded] --> B{Trusted partner?}
- B -- Yes --> D[Bonus due immediately]
- B -- No --> C[Wait seven days]
- C --> D
- D --> E[Owner pays offline]
- E --> F[Mark bonus paid and audit-log]
+ A[Payment recorded: paymentConfirmedAt] --> B[NOT_DUE]
+ B --> C[ON_HOLD until paymentConfirmedAt + 7 days]
+ C --> D{Owner/Admin approves?}
+ D -- Early approval --> E[APPROVED; audit early approval]
+ D -- After hold --> E
+ E --> F[Owner pays offline]
+ F --> G[PAID; audit-log]
 ```
 
-Owner notification is sent after submission and contains all submitted fields plus the partner mobile. Automatic WhatsApp notification is Phase 4; before then, the owner notification mechanism remains an implementation choice.
+Partners see “on hold until <date>” and never see the approve action. Owner notification is sent after submission and contains all submitted fields plus the partner mobile. Automatic WhatsApp notification is Phase 4.

@@ -10,7 +10,7 @@ Deliverables: environments, migrations, session/auth foundation, role guards, CI
 
 Scope: partner management, site submission, owner verification, completion, payment record, bonus + seven-day wait, audit log, admin dashboard, partner dashboard.
 
-Acceptance: a site can move through the documented lifecycle; duplicate mobiles are blocked; bonus eligibility and trusted-partner wait are correct; audit records are visible to admins; partners see only their records. Dependencies: Phase 1 and confirmed open questions affecting bonus/KYC.
+Acceptance: a site can move through the documented lifecycle; duplicate mobiles are blocked; Owner/Admin can set a per-site free-entry bonus; bonus moves NOT_DUE -> ON_HOLD -> APPROVED -> PAID; early approval is audited; partners see only their records and hold-until dates. Dependencies: Phase 1 and confirmed open questions affecting KYC.
 
 ## Phase 3: Public website and content manager
 
