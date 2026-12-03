@@ -3,6 +3,7 @@
 - Unit-test mobile normalization, duplicate detection, self-referral flagging, state-transition rules, normal seven-day hold, trusted instant approval, early approval calculation, Owner/Admin-only trusted-flag and per-site bonus amount changes, and UTM parsing.
 - Partner-management tests cover Owner/Admin-only isTrusted changes, denial for partners, audit creation with actor/old/new values, and deletion of active sessions when a partner is disabled.
 - Integration-test authorization, transaction boundaries, OTP expiry/attempt limits, unique customer mobile enforcement, audit creation, storage permissions, and notification failure handling.
+- Site-submission regression coverage verifies partner list/id isolation, duplicate mobile rejection, Indian mobile normalization, self-referral flagging, admin-created sites, status-history and audit rows, rate limiting, and 401/redirect behavior for logged-out or disabled users.
 - End-to-end test owner onboarding, partner OTP login, partner submission, owner approve/reject/complete/payment/bonus-paid flow, admin content editing, public application, and public portfolio.
 
 ## Required business cases

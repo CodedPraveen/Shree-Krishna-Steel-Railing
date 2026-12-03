@@ -18,6 +18,20 @@ enum UserStatus {
   DISABLED
 }
 
+enum SiteSource {
+  PARTNER_APP
+  PHONE
+  WHATSAPP
+  WALK_IN
+}
+
+enum SiteStatus {
+  NEW
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
 model User {
   id           String      @id @default(cuid())
   name         String
@@ -31,6 +45,43 @@ model User {
   otpCodes     OtpCode[]
   sessions     Session[]
   auditLogs    AuditLog[]  @relation("AuditActor")
+  createdSites Site[]      @relation("SiteCreatedBy")
+  partnerSites Site[]      @relation("SitePartner")
+  siteChanges  SiteStatusHistory[] @relation("SiteStatusChangedBy")
+}
+
+model Site {
+  id             String   @id @default(cuid())
+  partnerId      String?
+  partner        User?    @relation("SitePartner", fields: [partnerId], references: [id])
+  customerName   String
+  customerMobile String   @unique
+  address        String
+  approxLength   String
+  workType       String
+  notes          String?
+  source         SiteSource
+  status         SiteStatus @default(NEW)
+  selfReferral   Boolean  @default(false)
+  createdById    String
+  createdBy      User     @relation("SiteCreatedBy", fields: [createdById], references: [id])
+  createdAt      DateTime @default(now())
+  statusHistory  SiteStatusHistory[]
+  @@index([partnerId, createdAt])
+  @@index([status, createdAt])
+}
+
+model SiteStatusHistory {
+  id          String     @id @default(cuid())
+  siteId      String
+  site        Site       @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  fromStatus  SiteStatus?
+  toStatus    SiteStatus
+  changedById String
+  changedBy   User       @relation("SiteStatusChangedBy", fields: [changedById], references: [id])
+  reason      String?
+  at          DateTime   @default(now())
+  @@index([siteId, at])
 }
 
 model OtpCode {

@@ -2,6 +2,8 @@
 
 ## Site lifecycle
 
+The partner dashboard accepts a new site and lists only sites belonging to the signed-in partner. Status words shown to partners are “Waiting for owner's call”, “Verified”, “Not accepted”, and “Completed”. Owner/Admin can add a site for a selected partner or without a partner and choose phone, WhatsApp, or walk-in as the source.
+
 ```mermaid
 stateDiagram-v2
     [*] --> Submitted

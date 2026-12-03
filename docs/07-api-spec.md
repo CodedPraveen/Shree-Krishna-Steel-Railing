@@ -8,6 +8,9 @@ Use route handlers or server actions with the same domain-service contract. All 
 | `POST /api/auth/otp/verify` | challenge id, OTP | session/user summary |
 | `GET /api/partner/sites` | filters/page | caller's sites only; status only, plus hold-until date when applicable |
 | `POST /api/sites` | partnerId when admin; customer fields | created site |
+| `GET /api/sites` | — | Owner/Admin sites, or partner's own sites only |
+| `GET /api/sites/:id` | — | Owner/Admin site, or partner's own site; other partner sites return `NOT_FOUND` |
+| `POST /api/sites` | customer fields; admin also sends partnerId and source | creates `NEW` site, normalizes mobile, blocks duplicates, flags partner self-referral, writes status history and audit in one transaction |
 | `POST /api/sites/:id/approve` | optional note | updated site + audit event |
 | `POST /api/sites/:id/reject` | optional reason | updated site + audit event |
 | `POST /api/sites/:id/complete` | — | updated site + audit event |

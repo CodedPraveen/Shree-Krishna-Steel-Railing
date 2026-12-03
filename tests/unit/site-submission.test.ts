@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Role, SiteSource, SiteStatus, UserStatus } from "@prisma/client";
+
+const fake = vi.hoisted(() => ({
+  site: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn() },
+  siteStatusHistory: { create: vi.fn() },
+  auditLog: { create: vi.fn() },
+  user: { findFirst: vi.fn(), findUniqueOrThrow: vi.fn() },
+  $transaction: vi.fn(),
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: fake }));
+import { createSite, getSiteForUser, listSitesForUser } from "@/server/sites";
+import { normalizeIndianMobile } from "@/server/auth/mobile";
+
+describe("site submission", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    fake.user.findUniqueOrThrow.mockResolvedValue({ mobile: "+919876543210" });
+    fake.user.findFirst.mockResolvedValue({ id: "partner-1", role: Role.PARTNER, status: UserStatus.ACTIVE });
+    fake.site.create.mockResolvedValue({ id: "site-1", status: SiteStatus.NEW });
+    fake.siteStatusHistory.create.mockResolvedValue({});
+    fake.auditLog.create.mockResolvedValue({});
+    fake.$transaction.mockImplementation(async (callback) => callback(fake));
+  });
+
+  const input = { customerName: "Customer", customerMobile: "98765 43210", address: "12 Main Road", approxLength: "18 feet", workType: "Balcony railing" };
+
+  it("normalizes Indian 10-digit mobiles", () => {
+    expect(normalizeIndianMobile("+91 98765 43210")).toBe("+919876543210");
+    expect(() => normalizeIndianMobile("5123456789")).toThrow("INVALID_CUSTOMER_MOBILE");
+  });
+  it("scopes partner list and id reads to the signed-in partner", async () => {
+    await listSitesForUser({ id: "partner-1", role: Role.PARTNER });
+    expect(fake.site.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { partnerId: "partner-1" } }));
+    await getSiteForUser("site-2", { id: "partner-1", role: Role.PARTNER });
+    expect(fake.site.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "site-2", partnerId: "partner-1" } }));
+  });
+  it("flags self-referral and creates history plus audit in one transaction", async () => {
+    await createSite({ id: "partner-1", role: Role.PARTNER }, input);
+    expect(fake.site.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ customerMobile: "+919876543210", selfReferral: true, source: SiteSource.PARTNER_APP, status: SiteStatus.NEW }) }));
+    expect(fake.siteStatusHistory.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ toStatus: SiteStatus.NEW, changedById: "partner-1" }) }));
+    expect(fake.auditLog.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ action: "SITE_CREATED", entity: "Site" }) }));
+  });
+  it("allows admin creation without a partner and uses the selected source", async () => {
+    await createSite({ id: "admin-1", role: Role.ADMIN }, { ...input, customerMobile: "9123456789", source: SiteSource.WALK_IN });
+    expect(fake.site.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ partnerId: null, createdById: "admin-1", source: SiteSource.WALK_IN, selfReferral: false }) }));
+  });
+});

@@ -5,13 +5,14 @@
 - User: id, role (OWNER, ADMIN, PARTNER), name, mobile, address, isTrusted boolean default false, status, timestamps. No partner-level bonus amount field.
 - OtpChallenge: id, mobile, provider reference, expiresAt, attempts, consumedAt, createdAt.
 - PartnerApplication: id, name, mobile, address, OTP verification status, owner verification-call notes, KYC result, rejection reason, status, reviewedBy, reviewedAt.
-- Site: id, partnerId, customerName, customerMobile, address, approximateLength, workType, notes, status, selfReferral, submittedBy, approvedBy, approvedAt, completedAt, paymentConfirmedAt, bonusAmount nullable, bonusSetBy, bonusSetAt, bonusStatus, bonusApprovedBy, bonusApprovedAt, earlyApproval, bonusPaidAt, bonusPaidBy, createdAt, updatedAt.
+- Site: id, nullable partnerId, customerName, normalized customerMobile, address, approxLength free text, workType, notes, source, status (`NEW`, `APPROVED`, `REJECTED`, `COMPLETED`), selfReferral, createdById, createdAt. Bonus/payment fields are intentionally not part of this submission slice.
+- SiteStatusHistory: siteId, fromStatus nullable for creation, toStatus, changedById, optional reason, at.
 - AuditEvent: id, actorId, entityType, entityId, action, oldValue JSON, newValue JSON, createdAt.
 - PortfolioPhoto, Testimonial, and LeadAttribution: content and attribution fields as previously defined.
 
 ## Relations and indexes
 
-User has many Site and AuditEvent; Site belongs to a partner and owns its bonus fields; PartnerApplication may become a User. Add unique normalized mobile indexes, (partnerId, createdAt), status indexes, and audit (entityType, entityId, createdAt). Duplicate customer mobile uniqueness is transactional. Only Owner/Admin may update isTrusted; the change is audited.
+User has many Site and AuditEvent; Site optionally belongs to a partner and always records its creator. Add a unique normalized customer mobile index, (partnerId, createdAt), status indexes, and audit (entity, entityId, createdAt). Duplicate customer mobile uniqueness is transactional. Only Owner/Admin may update isTrusted; the change is audited.
 
 ## Draft Prisma schema
 
