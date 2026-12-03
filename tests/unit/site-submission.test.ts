@@ -10,7 +10,7 @@ const fake = vi.hoisted(() => ({
   $transaction: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: fake }));
-import { createSite, getSiteForUser, listSitesForUser } from "@/server/sites";
+import { createSite, getSiteForUser, listSitesForUser, siteInputSchema } from "@/server/sites";
 import { normalizeIndianMobile } from "@/server/auth/mobile";
 
 describe("site submission", () => {
@@ -30,7 +30,16 @@ describe("site submission", () => {
     expect(normalizeIndianMobile("+91 98765 43210")).toBe("9876543210");
     expect(normalizeIndianMobile("91-98765-43210")).toBe("9876543210");
     expect(normalizeIndianMobile("09876543210")).toBe("9876543210");
+    expect(normalizeIndianMobile("09024654321")).toBe("9024654321");
+    expect(() => normalizeIndianMobile("+911234567890")).toThrow("INVALID_CUSTOMER_MOBILE");
     expect(() => normalizeIndianMobile("5123456789")).toThrow("INVALID_CUSTOMER_MOBILE");
+  });
+  it("applies the relaxed address/length rules and shared work types", () => {
+    expect(() => siteInputSchema.parse({ ...input, address: "aaaa", workType: "Balcony railing", approxLength: "x" })).toThrow();
+    expect(() => siteInputSchema.parse({ ...input, address: "aaa" })).toThrow();
+    expect(() => siteInputSchema.parse({ ...input, approxLength: "x".repeat(51) })).toThrow();
+    expect(() => siteInputSchema.parse({ ...input, workType: "balcony" })).toThrow();
+    expect(siteInputSchema.parse({ ...input, workType: "Other", otherWorkType: "Custom steel work" }).workType).toBe("Other");
   });
   it("scopes partner list and id reads to the signed-in partner", async () => {
     await listSitesForUser({ id: "partner-1", role: Role.PARTNER });
