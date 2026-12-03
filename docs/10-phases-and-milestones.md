@@ -10,7 +10,9 @@ Phase 1 acceptance status: [x] Next.js App Router + TypeScript + Tailwind; [x] P
 
 ### Phase 1 deployment notes
 
-Use Supabase Postgres for `DATABASE_URL` and run the first Prisma migration from a controlled environment. Deploy the Next.js app with AWS Amplify Hosting, configure the build command `npm run build`, and add `DATABASE_URL`, `SESSION_SECRET`, `OWNER_NAME`, and `OWNER_MOBILE` as Amplify environment variables. Run the owner seed once against the intended environment. Configure separate Amplify branches and Supabase projects or credentials for preview and production. The production SMS provider remains stubbed until India DLT registration and provider credentials are approved.
+Use Supabase Postgres for `DATABASE_URL` and run the first Prisma migration from a controlled environment. Deploy the Next.js app with Vercel, configure the build command `npm run build`, and add `DATABASE_URL`, `SESSION_SECRET`, `OWNER_NAME`, and `OWNER_MOBILE` as Vercel environment variables. Run the owner seed once against the intended environment. Configure separate Vercel environments and Supabase projects or credentials for preview and production. The production SMS provider remains stubbed until India DLT registration and provider credentials are approved.
+
+Launch checklist: [ ] Set real owner phone, WhatsApp number, address, and working hours in `src/content/home.ts`; Vercel production builds fail clearly while any remain placeholders. Local development and Vercel preview builds may use placeholders.
 
 ## Phase 2: Core flow
 
