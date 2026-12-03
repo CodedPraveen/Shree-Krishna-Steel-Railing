@@ -1,0 +1,74 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Role } from "@prisma/client";
+const adminLinks = [
+  { href: "/admin/sites", label: "Sites" },
+  { href: "/admin/bonuses", label: "Bonuses" },
+  { href: "/admin/partners", label: "Partners" },
+  { href: "/admin/users", label: "Users" },
+];
+export function navigationLinks(role: Role) {
+  return role === Role.PARTNER ? [{ href: "/partner", label: "My Sites" }] : adminLinks;
+}
+export function AuthenticatedNavigation({
+  role,
+  name,
+}: {
+  role: Role;
+  name: string;
+}) {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const links = navigationLinks(role);
+  return (
+    <header className="h-[52px] border-b border-border bg-card sm:h-14">
+      <nav
+        aria-label="Authenticated navigation"
+        className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6"
+      >
+        <Link
+          href="/"
+          className="min-h-11 flex items-center font-heading text-base font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-lg"
+        >
+          Shree Krishna Steel Railing
+        </Link>
+        <button
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="min-h-11 min-w-11 rounded-lg text-xl focus-visible:outline-2 focus-visible:outline-accent sm:hidden"
+        >
+          ☰
+        </button>
+        <div
+          className={`${open ? "flex" : "hidden"} absolute left-0 right-0 top-[52px] z-10 flex-col gap-1 border-b border-border bg-card p-3 sm:static sm:flex sm:flex-row sm:items-center sm:border-0 sm:bg-transparent sm:p-0`}
+        >
+          <div className="flex flex-col gap-1 sm:flex-row">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className={`min-h-11 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent ${path.startsWith(link.href) ? "bg-accent/10 text-accent" : "text-secondary hover:text-ink"}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <span className="hidden text-sm text-secondary sm:block">{name}</span>
+          <form action="/api/auth/logout" method="post">
+            <button
+              className="min-h-11 rounded-lg px-3 py-3 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-accent"
+              type="submit"
+            >
+              Log out
+            </button>
+          </form>
+        </div>
+      </nav>
+    </header>
+  );
+}
