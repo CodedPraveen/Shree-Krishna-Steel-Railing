@@ -8,7 +8,7 @@ describe("admin page authorization regression", () => {
     for (const pagePath of ["src/app/admin/page.tsx", "src/app/admin/users/page.tsx", "src/app/admin/partners/page.tsx", "src/app/admin/partners/[id]/page.tsx"]) expect(readFileSync(pagePath, "utf8")).toContain("requireAdminPage");
   });
   it("guards every admin API route", () => {
-    for (const routePath of ["src/app/api/admin/users/route.ts", "src/app/api/admin/users/[id]/disable/route.ts", "src/app/api/admin/partners/route.ts", "src/app/api/admin/partners/[id]/route.ts"]) expect(readFileSync(routePath, "utf8")).toContain("requireRole");
+    for (const routePath of ["src/app/api/admin/users/route.ts", "src/app/api/admin/users/[id]/disable/route.ts", "src/app/api/admin/partners/route.ts", "src/app/api/admin/partners/[id]/route.ts", "src/app/api/admin/sites/route.ts", "src/app/api/admin/sites/[id]/route.ts", "src/app/api/admin/sites/[id]/payment/route.ts", "src/app/api/admin/sites/[id]/bonus/route.ts", "src/app/api/admin/bonuses/route.ts"]) expect(readFileSync(routePath, "utf8")).toContain("requireRole");
   });
   it("routes each identity correctly", () => {
     expect(adminPageDestination(null)).toBe("/login");

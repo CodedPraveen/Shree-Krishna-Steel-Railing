@@ -11,6 +11,12 @@ Use route handlers or server actions with the same domain-service contract. All 
 | `GET /api/sites` | — | Owner/Admin sites, or partner's own sites only |
 | `GET /api/sites/:id` | — | Owner/Admin site, or partner's own site; other partner sites return `NOT_FOUND` |
 | `POST /api/sites` | customer fields; admin also sends partnerId and source | creates `NEW` site, normalizes mobile, blocks duplicates, flags partner self-referral, writes status history and audit in one transaction |
+| `GET /api/admin/sites` | search/status/source filters | Owner/Admin review list |
+| `PATCH /api/admin/sites/:id` | action/reason or internal notes | Owner/Admin state transition or audited notes update |
+| `POST /api/admin/sites/:id/payment` | amount, receivedAt, method, note | Owner/Admin payment record; creates hold/instant bonus when applicable |
+| `PATCH /api/admin/sites/:id/bonus` | positive amount | Owner/Admin bonus amount set/change until paid |
+| `POST /api/admin/sites/:id/bonus` | approve or offline pay action | Owner/Admin compare-and-set bonus transition |
+| `GET /api/admin/bonuses` | status/partner filters | Owner/Admin bonus ledger and totals |
 | `POST /api/sites/:id/approve` | optional note | updated site + audit event |
 | `POST /api/sites/:id/reject` | optional reason | updated site + audit event |
 | `POST /api/sites/:id/complete` | — | updated site + audit event |

@@ -17,6 +17,8 @@
 | Configure/assign bonus amount | Yes | No | No |
 | Mark bonus paid | Yes | No | No |
 | View audit log | Yes | No | No |
+| Record/correct customer payment | Owner/Admin / Owner correction | No | No |
+| Set/approve/pay bonus | Owner/Admin | No | No |
 | Edit portfolio photos/testimonials | Yes | No | No |
 | View public portfolio | No login | No login | Yes |
 | Submit partner application | No login | No | Yes |

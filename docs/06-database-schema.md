@@ -7,6 +7,8 @@
 - PartnerApplication: id, name, mobile, address, OTP verification status, owner verification-call notes, KYC result, rejection reason, status, reviewedBy, reviewedAt.
 - Site: id, nullable partnerId, customerName, normalized customerMobile, address, approxLength free text, workType, notes, source, status (`NEW`, `APPROVED`, `REJECTED`, `COMPLETED`), selfReferral, createdById, createdAt. Bonus/payment fields are intentionally not part of this submission slice.
 - SiteStatusHistory: siteId, fromStatus nullable for creation, toStatus, changedById, optional reason, at.
+- SitePayment: one per site, positive INR amount, receivedAt, method, note, recordedById.
+- Bonus: one per partner site, nullable amount, hold/approval/payment fields, offline payout fields, and immutable PAID state.
 - AuditEvent: id, actorId, entityType, entityId, action, oldValue JSON, newValue JSON, createdAt.
 - PortfolioPhoto, Testimonial, and LeadAttribution: content and attribution fields as previously defined.
 
