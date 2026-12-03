@@ -9,6 +9,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { allowRateLimit } from "@/server/security/rate-limit";
 
+export const MAX_BONUS_PERCENT_OF_PAYMENT = Number(process.env.MAX_BONUS_PERCENT_OF_PAYMENT ?? 10);
+
 const admin = (role: Role) => {
   if (role !== Role.OWNER && role !== Role.ADMIN) throw new Error("FORBIDDEN");
 };
@@ -115,6 +117,8 @@ export async function recordPayment(
 ) {
   admin(actor.role);
   const data = paymentSchema.parse(input);
+  const now = new Date();
+  if (data.receivedAt > now) throw new Error("PAYMENT_DATE_IN_FUTURE");
   if (!allowRateLimit(`payment:${actor.id}`, 20, 60_000))
     throw new Error("RATE_LIMITED");
   return prisma.$transaction(async (tx) => {
@@ -127,6 +131,7 @@ export async function recordPayment(
     if (site.payment) {
       if (actor.role !== Role.OWNER || site.bonus?.status === BonusStatus.PAID)
         throw new Error("PAYMENT_CORRECTION_FORBIDDEN");
+      if (site.bonus?.amount && site.bonus.amount > data.amount) throw new Error("BONUS_EXCEEDS_PAYMENT");
       const updated = await tx.sitePayment.update({ where: { siteId }, data });
       await tx.auditLog.create({
         data: {
@@ -151,9 +156,7 @@ export async function recordPayment(
           siteId,
           partnerId: site.partnerId,
           status,
-          holdUntil: trusted
-            ? null
-            : new Date(data.receivedAt.getTime() + 7 * 24 * 60 * 60 * 1000),
+          holdUntil: trusted ? null : new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
           approvedAt: trusted ? new Date() : null,
           approvedById: trusted ? actor.id : null,
         },
@@ -164,7 +167,7 @@ export async function recordPayment(
           entity: "Bonus",
           entityId: bonus.id,
           actorId: actor.id,
-          newValue: { status },
+          newValue: { status, reason: trusted ? "trusted partner" : undefined },
         },
       });
     }
@@ -178,6 +181,9 @@ export async function recordPayment(
       },
     });
     return payment;
+  }).catch((error: unknown) => {
+    if (typeof error === "object" && error && "code" in error && error.code === "P2002") throw new Error("CONFLICT");
+    throw error;
   });
 }
 
@@ -189,11 +195,15 @@ export async function setBonusAmount(
   admin(actor.role);
   const { amount } = amountSchema.parse(input);
   return prisma.$transaction(async (tx) => {
-    const bonus = await tx.bonus.findUnique({ where: { siteId } });
-    if (!bonus || bonus.status === BonusStatus.PAID)
+    if (!allowRateLimit(`bonus-amount:${actor.id}`, 20, 60_000)) throw new Error("RATE_LIMITED");
+    const bonus = await tx.bonus.findUnique({ where: { siteId }, include: { site: { include: { payment: true } } } });
+    if (!bonus || bonus.status === BonusStatus.PAID || bonus.status === BonusStatus.VOID)
       throw new Error("BONUS_IMMUTABLE");
-    const updated = await tx.bonus.update({
-      where: { siteId },
+    if (!bonus.site.payment) throw new Error("PAYMENT_NOT_RECORDED");
+    if (amount > bonus.site.payment.amount || amount > Math.floor((bonus.site.payment.amount * MAX_BONUS_PERCENT_OF_PAYMENT) / 100)) throw new Error("BONUS_EXCEEDS_LIMIT");
+    if (bonus.status === BonusStatus.APPROVED && actor.role !== Role.OWNER) throw new Error("FORBIDDEN");
+    const updated = await tx.bonus.updateMany({
+      where: { siteId, status: { not: BonusStatus.PAID } },
       data: {
         amount,
         amountSetById: actor.id,
@@ -204,17 +214,29 @@ export async function setBonusAmount(
             : bonus.status,
       },
     });
+    if (updated.count !== 1) throw new Error("CONFLICT");
     await tx.auditLog.create({
       data: {
         action: "BONUS_AMOUNT_CHANGED",
         entity: "Bonus",
-        entityId: updated.id,
+        entityId: bonus.id,
         actorId: actor.id,
         oldValue: { amount: bonus.amount },
         newValue: { amount },
       },
     });
     return updated;
+  });
+}
+
+export async function voidBonus(actor: { id: string; role: Role }, siteId: string, reason: string) {
+  if (actor.role !== Role.OWNER) throw new Error("FORBIDDEN");
+  const value = z.string().trim().min(1).max(500).parse(reason);
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.bonus.updateMany({ where: { siteId, status: { not: BonusStatus.PAID } }, data: { status: BonusStatus.VOID, voidReason: value, voidedAt: new Date(), voidedById: actor.id } });
+    if (result.count !== 1) throw new Error("BONUS_IMMUTABLE");
+    await tx.auditLog.create({ data: { action: "BONUS_VOIDED", entity: "Bonus", entityId: siteId, actorId: actor.id, newValue: { status: BonusStatus.VOID, reason: value } } });
+    return result;
   });
 }
 export async function approveBonus(

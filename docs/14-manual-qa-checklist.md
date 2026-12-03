@@ -7,3 +7,4 @@
 5. Open `/admin/bonuses`, filter by status/partner, inspect totals, and verify Owner-only CSV export.
 6. Repeat payment for a trusted partner and confirm immediate bonus approval.
 7. Confirm rejected sites cannot be completed or paid, PAID bonuses cannot be edited, and partners never see notes, rejection reasons, self-referral, trusted status, or admin actions.
+8. Confirm an owner can void an unpaid bonus with a reason, while admins cannot; verify the amount cap and future payment date validation.

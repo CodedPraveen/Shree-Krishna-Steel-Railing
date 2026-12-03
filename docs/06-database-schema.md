@@ -9,6 +9,7 @@
 - SiteStatusHistory: siteId, fromStatus nullable for creation, toStatus, changedById, optional reason, at.
 - SitePayment: one per site, positive INR amount, receivedAt, method, note, recordedById.
 - Bonus: one per partner site, nullable amount, hold/approval/payment fields, offline payout fields, and immutable PAID state.
+- Bonus also supports owner-only VOID with reason/time/actor. SitePayment and Bonus relations restrict Site deletion. Database checks enforce positive amounts and required PAID fields.
 - AuditEvent: id, actorId, entityType, entityId, action, oldValue JSON, newValue JSON, createdAt.
 - PortfolioPhoto, Testimonial, and LeadAttribution: content and attribution fields as previously defined.
 

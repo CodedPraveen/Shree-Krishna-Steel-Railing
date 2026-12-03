@@ -42,6 +42,7 @@ enum BonusStatus {
   ON_HOLD
   APPROVED
   PAID
+  VOID
 }
 enum BonusPayMethod {
   UPI
@@ -69,6 +70,7 @@ model User {
   bonusesAmountSet Bonus[] @relation("BonusAmountSetBy")
   bonusesApproved Bonus[] @relation("BonusApprovedBy")
   bonusesPaid Bonus[] @relation("BonusPaidBy")
+  bonusesVoided Bonus[] @relation("BonusVoidedBy")
 }
 
 model Site {
@@ -98,7 +100,7 @@ model Site {
 model SitePayment {
   id String @id @default(cuid())
   siteId String @unique
-  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  site Site @relation(fields: [siteId], references: [id], onDelete: Restrict)
   amount Int
   receivedAt DateTime
   method PaymentMethod
@@ -112,7 +114,7 @@ model SitePayment {
 model Bonus {
   id String @id @default(cuid())
   siteId String @unique
-  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  site Site @relation(fields: [siteId], references: [id], onDelete: Restrict)
   partnerId String
   partner User @relation("BonusPartner", fields: [partnerId], references: [id])
   amount Int?
@@ -130,6 +132,10 @@ model Bonus {
   paidAt DateTime?
   payMethod BonusPayMethod?
   payReference String?
+  voidReason String?
+  voidedAt DateTime?
+  voidedById String?
+  voidedBy User? @relation("BonusVoidedBy", fields: [voidedById], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([status, partnerId])

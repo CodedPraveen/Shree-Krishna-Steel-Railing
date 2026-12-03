@@ -5,6 +5,7 @@
 - Integration-test authorization, transaction boundaries, OTP expiry/attempt limits, unique customer mobile enforcement, audit creation, storage permissions, and notification failure handling.
 - Site-submission regression coverage verifies partner list/id isolation, duplicate mobile rejection, Indian mobile normalization, self-referral flagging, admin-created sites, status-history and audit rows, rate limiting, and 401/redirect behavior for logged-out or disabled users.
 - Core-flow regression coverage verifies state transitions, payment eligibility/correction rules, normal/trusted bonus creation, amount/approval/payment guards, PAID immutability, compare-and-set race safety, and admin-route authorization.
+- Money hardening also covers future payment dates, server-time holds, amount caps, owner-only VOID, P2002 conflict mapping, and the no-hard-delete Site invariant. If `TEST_DATABASE_URL` is configured, add transactional concurrency coverage; otherwise unit mocks exercise the real service functions.
 - End-to-end test owner onboarding, partner OTP login, partner submission, owner approve/reject/complete/payment/bonus-paid flow, admin content editing, public application, and public portfolio.
 
 ## Required business cases

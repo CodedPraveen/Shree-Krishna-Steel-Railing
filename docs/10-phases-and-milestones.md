@@ -13,12 +13,13 @@ Phase 1 acceptance status: [x] Next.js App Router + TypeScript + Tailwind; [x] P
 Use Supabase Postgres for `DATABASE_URL` and run the first Prisma migration from a controlled environment. Deploy the Next.js app with Vercel, configure the build command `npm run build`, and add `DATABASE_URL`, `SESSION_SECRET`, `OWNER_NAME`, and `OWNER_MOBILE` as Vercel environment variables. Run the owner seed once against the intended environment. Configure separate Vercel environments and Supabase projects or credentials for preview and production. The production SMS provider remains stubbed until India DLT registration and provider credentials are approved.
 
 Launch checklist: [ ] Set real owner phone, WhatsApp number, address, and working hours in `src/content/home.ts`; Vercel production builds fail clearly while any remain placeholders. Local development and Vercel preview builds may use placeholders. [ ] Configure a real SMS provider for production (`SMS_PROVIDER=india` and `SMS_PROVIDER_API_KEY`); DevSmsProvider is forbidden in production, preview login is disabled, and OTP codes are never logged outside local development.
+Launch checklist: [ ] Move rate limiting to a database or Upstash before production.
 
 ## Phase 2: Core flow
 
 Scope: partner management, site submission, owner verification, completion, payment record, bonus + seven-day wait, audit log, admin dashboard, partner dashboard.
 
-Acceptance: [x] Owner/Admin partner management page lists searchable partners with name, mobile, address, status, and isTrusted; [x] partner detail edits name/address and enables/disables accounts; [x] only Owner/Admin can change isTrusted and the change is audited; [x] disabling removes active sessions; [x] site submission; [x] admin review/state machine; [x] payment recording; [x] normal/trusted bonus hold, approval, payout, audit, race guards, and partner isolation. Remaining Phase 2 acceptance: production notification delivery and full browser E2E coverage. Dependencies: Phase 1 and confirmed open questions affecting KYC.
+Acceptance: [x] Owner/Admin partner management page lists searchable partners with name, mobile, address, status, and isTrusted; [x] partner detail edits name/address and enables/disables accounts; [x] only Owner/Admin can change isTrusted and the change is audited; [x] disabling removes active sessions; [x] site submission; [x] admin review/state machine; [x] payment recording; [x] normal/trusted bonus hold, approval, payout, audit, race guards, amount caps, VOID, and partner isolation. Remaining Phase 2 acceptance: production notification delivery and full browser E2E coverage. Dependencies: Phase 1 and confirmed open questions affecting KYC.
 
 ## Phase 3: Public website and content manager
 
