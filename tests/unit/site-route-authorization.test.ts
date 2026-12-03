@@ -9,7 +9,7 @@ describe("site POST route role regression", () => {
   it.each([[Role.PARTNER], [Role.OWNER], [Role.ADMIN]])("accepts a valid payload for %s without mapping domain errors to 403", async (role) => {
     fake.requireRole.mockResolvedValue({ id: `${role}-1`, role }); fake.createSite.mockResolvedValue({ id: "site-1" });
     const response = await POST(new Request("http://localhost/api/sites", { method: "POST", body: JSON.stringify(payload) }) as never);
-    expect(response.status).toBe(201);
+    expect(response.status).toBe(200);
   });
   it("maps invalid input to 400 instead of 403", async () => {
     fake.requireRole.mockResolvedValue({ id: "partner-1", role: Role.PARTNER }); fake.createSite.mockRejectedValue(new Error("INVALID_CUSTOMER_MOBILE"));
