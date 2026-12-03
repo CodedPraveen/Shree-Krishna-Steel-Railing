@@ -13,6 +13,6 @@ export async function POST(request: NextRequest) {
   if (!allowed) return NextResponse.json({ message: UNKNOWN_MOBILE_MESSAGE, code: "OTP_RATE_LIMITED" }, { status: 429 });
   const user = await prisma.user.findUnique({ where: { mobile } });
   await new Promise((resolve) => setTimeout(resolve, 250));
-  if (user?.status === "ACTIVE") await createOtp(mobile);
+  if (user?.status === "ACTIVE") { try { await createOtp(mobile); } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Login unavailable" }, { status: 503 }); } }
   return NextResponse.json({ message: UNKNOWN_MOBILE_MESSAGE });
 }
