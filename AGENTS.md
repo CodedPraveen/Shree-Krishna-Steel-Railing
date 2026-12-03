@@ -28,12 +28,10 @@ Do not add payment collection, materials tracking, or profit/loss tracking unles
 
 ## Git workflow
 
-- Never commit directly to `main`. Never merge; the owner merges on GitHub.
-- Create one branch per feature area from the latest `main`:
-  `git switch main && git pull && git switch -c <branch>`
-- Use branch names `feat/<area>`, `fix/<what>`, `docs/<what>`, or `chore/<what>`.
-- Keep commits small and use Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, or `chore:`.
-- Before every commit, run `npm run typecheck`, `npm run lint`, and `npm test`.
-- Stage specific files with `git add <paths>`. Never stage `.env` or secrets. Check `git status` before committing.
-- When the branch is done, run `git push -u origin <branch>`, then stop and report the branch name, commits, what was built, what is stubbed, and assumptions.
-- If docs and code disagree, update the docs in the same branch.
+- Work only on the long-lived branch `dev`. Never commit to `main`. Never merge, and never delete branches. The owner merges the PR from `dev` into `main` on GitHub using “Create a merge commit”.
+- First step of every task: `git switch dev && git fetch origin && git merge origin/main` so `dev` has everything merged into `main`, then `git pull origin dev`.
+- One task per PR: do only the task given, then stop.
+- Keep commits small and use Conventional Commits: `feat:`, `fix:`, `test:`, `docs:`, or `chore:`. Before each commit, run `npm run typecheck`, `npm run lint`, and `npm test`. Lint must have no warnings.
+- Stage specific files. Never stage `.env` or secrets. Check `git status` before committing.
+- Finish with `git push origin dev`, then stop and report the commits, what was built, what is stubbed, and assumptions.
+- Docs and code must agree. Update docs in the same task.
