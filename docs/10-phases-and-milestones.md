@@ -18,7 +18,7 @@ Launch checklist: [ ] Set real owner phone, WhatsApp number, address, and workin
 
 Scope: partner management, site submission, owner verification, completion, payment record, bonus + seven-day wait, audit log, admin dashboard, partner dashboard.
 
-Acceptance: [x] Owner/Admin partner management page lists searchable partners with name, mobile, address, status, and isTrusted; [x] partner detail edits name/address and enables/disables accounts; [x] only Owner/Admin can change isTrusted and the change is audited; [x] disabling removes active sessions; [x] partner and admin site submission with source, duplicate blocking, self-referral flagging, normalized mobile, rate limit, history, audit, and server-side partner isolation. Remaining Phase 2 acceptance: a site can move through the documented lifecycle; Owner/Admin can set a per-site free-entry bonus; bonus moves NOT_DUE -> ON_HOLD -> APPROVED -> PAID; early approval is audited; partners see only their records and hold-until dates. Dependencies: Phase 1 and confirmed open questions affecting KYC.
+Acceptance: [x] Owner/Admin partner management page lists searchable partners with name, mobile, address, status, and isTrusted; [x] partner detail edits name/address and enables/disables accounts; [x] only Owner/Admin can change isTrusted and the change is audited; [x] disabling removes active sessions; [x] site submission; [x] admin review/state machine; [x] payment recording; [x] normal/trusted bonus hold, approval, payout, audit, race guards, and partner isolation. Remaining Phase 2 acceptance: production notification delivery and full browser E2E coverage. Dependencies: Phase 1 and confirmed open questions affecting KYC.
 
 ## Phase 3: Public website and content manager
 

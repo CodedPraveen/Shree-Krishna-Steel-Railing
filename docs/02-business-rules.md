@@ -10,6 +10,7 @@
 8. Owner-created onboarding requires name, mobile, and address. Public self-apply requires an OTP-verified mobile and the owner's verification call with notes before approval. KYC is mandatory. A rejected application stores and shows a short reason.
 9. Every status change, approval, early bonus approval, bonus amount change, bonus payment, and `isTrusted` change is audit-logged with actor, timestamp, old value, and new value.
 10. Materials tracking and profit/loss tracking are postponed until after Phase 5.
+11. Site review is a strict NEW -> APPROVED or REJECTED -> COMPLETED state machine. Customer payments are records only. A completed site payment creates a partner bonus in ON_HOLD for seven days, or APPROVED immediately for trusted partners. Bonuses require a positive integer amount before approval and PAID is immutable.
 11. User-facing text is English first and must be structured for i18n so Hindi can be added later.
 
 ## Terminology

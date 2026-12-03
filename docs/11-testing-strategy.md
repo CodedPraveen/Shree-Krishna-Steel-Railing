@@ -4,6 +4,7 @@
 - Partner-management tests cover Owner/Admin-only isTrusted changes, denial for partners, audit creation with actor/old/new values, and deletion of active sessions when a partner is disabled.
 - Integration-test authorization, transaction boundaries, OTP expiry/attempt limits, unique customer mobile enforcement, audit creation, storage permissions, and notification failure handling.
 - Site-submission regression coverage verifies partner list/id isolation, duplicate mobile rejection, Indian mobile normalization, self-referral flagging, admin-created sites, status-history and audit rows, rate limiting, and 401/redirect behavior for logged-out or disabled users.
+- Core-flow regression coverage verifies state transitions, payment eligibility/correction rules, normal/trusted bonus creation, amount/approval/payment guards, PAID immutability, compare-and-set race safety, and admin-route authorization.
 - End-to-end test owner onboarding, partner OTP login, partner submission, owner approve/reject/complete/payment/bonus-paid flow, admin content editing, public application, and public portfolio.
 
 ## Required business cases
