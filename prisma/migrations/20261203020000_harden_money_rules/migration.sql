@@ -1,0 +1,12 @@
+ALTER TYPE "BonusStatus" ADD VALUE IF NOT EXISTS 'VOID';
+ALTER TABLE "SitePayment" DROP CONSTRAINT IF EXISTS "SitePayment_siteId_fkey";
+ALTER TABLE "Bonus" DROP CONSTRAINT IF EXISTS "Bonus_siteId_fkey";
+ALTER TABLE "SitePayment" ADD CONSTRAINT "SitePayment_siteId_fkey" FOREIGN KEY ("siteId") REFERENCES "Site"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Bonus" ADD COLUMN "voidReason" TEXT;
+ALTER TABLE "Bonus" ADD COLUMN "voidedAt" TIMESTAMP(3);
+ALTER TABLE "Bonus" ADD COLUMN "voidedById" TEXT;
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_siteId_fkey" FOREIGN KEY ("siteId") REFERENCES "Site"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_voidedById_fkey" FOREIGN KEY ("voidedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "SitePayment" ADD CONSTRAINT "SitePayment_amount_positive" CHECK ("amount" > 0);
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_amount_positive" CHECK ("amount" IS NULL OR "amount" > 0);
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_paid_fields" CHECK ("status" <> 'PAID' OR ("paidAt" IS NOT NULL AND "paidById" IS NOT NULL AND "payMethod" IS NOT NULL));

@@ -16,6 +16,7 @@ Use route handlers or server actions with the same domain-service contract. All 
 | `POST /api/admin/sites/:id/payment` | amount, receivedAt, method, note | Owner/Admin payment record; creates hold/instant bonus when applicable |
 | `PATCH /api/admin/sites/:id/bonus` | positive amount | Owner/Admin bonus amount set/change until paid |
 | `POST /api/admin/sites/:id/bonus` | approve or offline pay action | Owner/Admin compare-and-set bonus transition |
+| `POST /api/admin/sites/:id/bonus` | `action=void`, reason | Owner-only void before PAID |
 | `GET /api/admin/bonuses` | status/partner filters | Owner/Admin bonus ledger and totals |
 | `POST /api/sites/:id/approve` | optional note | updated site + audit event |
 | `POST /api/sites/:id/reject` | optional reason | updated site + audit event |
@@ -34,3 +35,4 @@ Use route handlers or server actions with the same domain-service contract. All 
 | `PATCH /api/admin/content/*` | photo/testimonial fields | published content |
 
 Errors use stable codes: `UNAUTHENTICATED`, `FORBIDDEN`, `VALIDATION_ERROR`, `DUPLICATE_CUSTOMER_MOBILE`, `INVALID_TRANSITION`, `BONUS_PAYMENT_REQUIRED`, `BONUS_HOLD_ACTIVE`, `OTP_RATE_LIMITED`, `NOT_FOUND`, and `CONFLICT`. Mutating state uses transactions and creates audit events in the same transaction.
+Site submission maps unknown failures to `INTERNAL_ERROR`/500; role violations alone map to 403. Customer mobile is stored as canonical ten digits. Configure `MAX_BONUS_PERCENT_OF_PAYMENT` before production.

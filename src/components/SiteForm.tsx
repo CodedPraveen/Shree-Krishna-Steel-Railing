@@ -16,7 +16,7 @@ export function SiteForm({ admin = false, partners = [] }: Props) {
     if (!body.partnerId) body.partnerId = null;
     const response = await fetch("/api/sites", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const result = await response.json();
-    if (!response.ok) { setError(result.error === "DUPLICATE_CUSTOMER_MOBILE" ? t("duplicateCustomerMobile") : result.error === "SITE_RATE_LIMITED" ? t("rateLimitedSite") : t("siteSubmissionError")); return; }
+    if (!response.ok) { setError(result.error === "DUPLICATE_CUSTOMER_MOBILE" ? t("duplicateCustomerMobile") : result.error === "INVALID_CUSTOMER_MOBILE" ? t("invalidCustomerMobile") : result.error === "SITE_RATE_LIMITED" ? t("rateLimitedSite") : t("siteSubmissionError")); return; }
     event.currentTarget.reset(); setMessage(t("siteSubmitted"));
   }
   return <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm">

@@ -65,6 +65,7 @@ export const messages = {
     siteSubmissionError: "We could not submit this site. Please check the details and try again.",
     duplicateCustomerMobile: "This customer mobile number is already recorded.",
     rateLimitedSite: "Too many submissions. Please try again later.",
+    invalidCustomerMobile: "Enter a valid 10-digit mobile number",
     waitingOwnerCall: "Waiting for owner's call",
     verified: "Verified",
     notAccepted: "Not accepted",

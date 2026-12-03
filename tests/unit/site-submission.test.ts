@@ -27,7 +27,9 @@ describe("site submission", () => {
   const input = { customerName: "Customer", customerMobile: "98765 43210", address: "12 Main Road", approxLength: "18 feet", workType: "Balcony railing" };
 
   it("normalizes Indian 10-digit mobiles", () => {
-    expect(normalizeIndianMobile("+91 98765 43210")).toBe("+919876543210");
+    expect(normalizeIndianMobile("+91 98765 43210")).toBe("9876543210");
+    expect(normalizeIndianMobile("91-98765-43210")).toBe("9876543210");
+    expect(normalizeIndianMobile("09876543210")).toBe("9876543210");
     expect(() => normalizeIndianMobile("5123456789")).toThrow("INVALID_CUSTOMER_MOBILE");
   });
   it("scopes partner list and id reads to the signed-in partner", async () => {
@@ -38,7 +40,7 @@ describe("site submission", () => {
   });
   it("flags self-referral and creates history plus audit in one transaction", async () => {
     await createSite({ id: "partner-1", role: Role.PARTNER }, input);
-    expect(fake.site.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ customerMobile: "+919876543210", selfReferral: true, source: SiteSource.PARTNER_APP, status: SiteStatus.NEW }) }));
+    expect(fake.site.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ customerMobile: "9876543210", selfReferral: true, source: SiteSource.PARTNER_APP, status: SiteStatus.NEW }) }));
     expect(fake.siteStatusHistory.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ toStatus: SiteStatus.NEW, changedById: "partner-1" }) }));
     expect(fake.auditLog.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ action: "SITE_CREATED", entity: "Site" }) }));
   });
@@ -51,4 +53,5 @@ describe("site submission", () => {
     for (const field of ["internalOwnerNotes", "rejectionReason", "isTrusted"]) { expect(api).not.toContain(field); expect(page).not.toContain(field); }
     expect(service).toContain("selfReferral: user.role === Role.OWNER || user.role === Role.ADMIN");
   });
+  it("does not hard-delete sites", () => { expect(readFileSync("src/server/core-flow.ts", "utf8")).not.toMatch(/site\.delete/); });
 });

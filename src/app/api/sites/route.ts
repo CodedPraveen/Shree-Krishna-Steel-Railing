@@ -19,9 +19,11 @@ export async function POST(request: NextRequest) {
     const site = await createSite(user, await request.json());
     return NextResponse.json({ site }, { status: 201 });
   } catch (error) {
-    const status = authorizationStatus(error);
-    const message = error instanceof Error ? error.message : "Invalid request";
-    const code = status === 401 ? "UNAUTHENTICATED" : status === 403 ? "FORBIDDEN" : message;
-    return NextResponse.json({ error: code }, { status: status === 401 || status === 403 ? status : message === "DUPLICATE_CUSTOMER_MOBILE" ? 409 : message === "SITE_RATE_LIMITED" ? 429 : 400 });
+    const authStatus = authorizationStatus(error); const message = error instanceof Error ? error.message : "UNKNOWN_ERROR";
+    if (authStatus === 401 || authStatus === 403) return NextResponse.json({ error: authStatus === 401 ? "UNAUTHENTICATED" : "FORBIDDEN" }, { status: authStatus });
+    if (message === "DUPLICATE_CUSTOMER_MOBILE") return NextResponse.json({ error: message }, { status: 409 });
+    if (message === "SITE_RATE_LIMITED") return NextResponse.json({ error: message }, { status: 429 });
+    if (message === "INVALID_CUSTOMER_MOBILE" || message === "VALIDATION_ERROR" || message.startsWith("[") || message.includes("Invalid")) return NextResponse.json({ error: message }, { status: 400 });
+    console.error("site creation failed", error); return NextResponse.json({ error: "INTERNAL_ERROR" }, { status: 500 });
   }
 }

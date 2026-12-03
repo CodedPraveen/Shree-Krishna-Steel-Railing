@@ -19,5 +19,5 @@ export async function requireAdminPage() {
   return user;
 }
 
-export function authorizationStatus(error: unknown) { return error instanceof Error && error.message === "UNAUTHENTICATED" ? 401 : 403; }
+export function authorizationStatus(error: unknown) { if (error instanceof Error && error.message === "UNAUTHENTICATED") return 401; if (error instanceof Error && error.message === "FORBIDDEN") return 403; return 500; }
 export function adminPageDestination(user: { role: Role; status: string } | null) { if (!user || user.status !== "ACTIVE") return "/login"; if (user.role === Role.PARTNER) return "/partner"; return null; }
