@@ -1,0 +1,16 @@
+CREATE TYPE "PaymentMethod" AS ENUM ('CASH', 'UPI', 'BANK', 'OTHER');
+CREATE TYPE "BonusStatus" AS ENUM ('NOT_DUE', 'ON_HOLD', 'APPROVED', 'PAID');
+CREATE TYPE "BonusPayMethod" AS ENUM ('UPI', 'CASH');
+ALTER TABLE "Site" ADD COLUMN "internalOwnerNotes" TEXT;
+CREATE TABLE "SitePayment" ("id" TEXT NOT NULL, "siteId" TEXT NOT NULL, "amount" INTEGER NOT NULL, "receivedAt" TIMESTAMP(3) NOT NULL, "method" "PaymentMethod" NOT NULL, "note" TEXT, "recordedById" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "SitePayment_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Bonus" ("id" TEXT NOT NULL, "siteId" TEXT NOT NULL, "partnerId" TEXT NOT NULL, "amount" INTEGER, "status" "BonusStatus" NOT NULL DEFAULT 'NOT_DUE', "holdUntil" TIMESTAMP(3), "amountSetById" TEXT, "amountSetAt" TIMESTAMP(3), "approvedById" TEXT, "approvedAt" TIMESTAMP(3), "approvedEarly" BOOLEAN NOT NULL DEFAULT false, "paidById" TEXT, "paidAt" TIMESTAMP(3), "payMethod" "BonusPayMethod", "payReference" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" TIMESTAMP(3) NOT NULL, CONSTRAINT "Bonus_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "SitePayment_siteId_key" ON "SitePayment"("siteId");
+CREATE UNIQUE INDEX "Bonus_siteId_key" ON "Bonus"("siteId");
+CREATE INDEX "Bonus_status_partnerId_idx" ON "Bonus"("status", "partnerId");
+ALTER TABLE "SitePayment" ADD CONSTRAINT "SitePayment_siteId_fkey" FOREIGN KEY ("siteId") REFERENCES "Site"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SitePayment" ADD CONSTRAINT "SitePayment_recordedById_fkey" FOREIGN KEY ("recordedById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_siteId_fkey" FOREIGN KEY ("siteId") REFERENCES "Site"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_partnerId_fkey" FOREIGN KEY ("partnerId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_amountSetById_fkey" FOREIGN KEY ("amountSetById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_approvedById_fkey" FOREIGN KEY ("approvedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Bonus" ADD CONSTRAINT "Bonus_paidById_fkey" FOREIGN KEY ("paidById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;

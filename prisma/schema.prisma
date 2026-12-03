@@ -31,6 +31,22 @@ enum SiteStatus {
   REJECTED
   COMPLETED
 }
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK
+  OTHER
+}
+enum BonusStatus {
+  NOT_DUE
+  ON_HOLD
+  APPROVED
+  PAID
+}
+enum BonusPayMethod {
+  UPI
+  CASH
+}
 
 model User {
   id           String      @id @default(cuid())
@@ -48,6 +64,11 @@ model User {
   createdSites Site[]      @relation("SiteCreatedBy")
   partnerSites Site[]      @relation("SitePartner")
   siteChanges  SiteStatusHistory[] @relation("SiteStatusChangedBy")
+  paymentsRecorded SitePayment[] @relation("PaymentRecordedBy")
+  bonusesAsPartner Bonus[] @relation("BonusPartner")
+  bonusesAmountSet Bonus[] @relation("BonusAmountSetBy")
+  bonusesApproved Bonus[] @relation("BonusApprovedBy")
+  bonusesPaid Bonus[] @relation("BonusPaidBy")
 }
 
 model Site {
@@ -67,8 +88,51 @@ model Site {
   createdBy      User     @relation("SiteCreatedBy", fields: [createdById], references: [id])
   createdAt      DateTime @default(now())
   statusHistory  SiteStatusHistory[]
+  payment        SitePayment?
+  bonus          Bonus?
+  internalOwnerNotes String?
   @@index([partnerId, createdAt])
   @@index([status, createdAt])
+}
+
+model SitePayment {
+  id String @id @default(cuid())
+  siteId String @unique
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  amount Int
+  receivedAt DateTime
+  method PaymentMethod
+  note String?
+  recordedById String
+  recordedBy User @relation("PaymentRecordedBy", fields: [recordedById], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Bonus {
+  id String @id @default(cuid())
+  siteId String @unique
+  site Site @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  partnerId String
+  partner User @relation("BonusPartner", fields: [partnerId], references: [id])
+  amount Int?
+  status BonusStatus @default(NOT_DUE)
+  holdUntil DateTime?
+  amountSetById String?
+  amountSetBy User? @relation("BonusAmountSetBy", fields: [amountSetById], references: [id])
+  amountSetAt DateTime?
+  approvedById String?
+  approvedBy User? @relation("BonusApprovedBy", fields: [approvedById], references: [id])
+  approvedAt DateTime?
+  approvedEarly Boolean @default(false)
+  paidById String?
+  paidBy User? @relation("BonusPaidBy", fields: [paidById], references: [id])
+  paidAt DateTime?
+  payMethod BonusPayMethod?
+  payReference String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, partnerId])
 }
 
 model SiteStatusHistory {
