@@ -47,8 +47,8 @@ describe("site submission", () => {
     expect(fake.site.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ partnerId: null, createdById: "admin-1", source: SiteSource.WALK_IN, selfReferral: false }) }));
   });
   it("keeps partner responses free of internal fields", () => {
-    const api = readFileSync("src/app/api/sites/route.ts", "utf8"); const page = readFileSync("src/app/partner/page.tsx", "utf8");
+    const api = readFileSync("src/app/api/sites/route.ts", "utf8"); const page = readFileSync("src/app/partner/page.tsx", "utf8"); const service = readFileSync("src/server/sites.ts", "utf8");
     for (const field of ["internalOwnerNotes", "rejectionReason", "isTrusted"]) { expect(api).not.toContain(field); expect(page).not.toContain(field); }
-    expect(api).toContain("selfReferral: user.role === Role.OWNER || user.role === Role.ADMIN");
+    expect(service).toContain("selfReferral: user.role === Role.OWNER || user.role === Role.ADMIN");
   });
 });
