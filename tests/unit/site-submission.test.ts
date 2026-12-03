@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { Role, SiteSource, SiteStatus, UserStatus } from "@prisma/client";
 
 const fake = vi.hoisted(() => ({
@@ -44,5 +45,10 @@ describe("site submission", () => {
   it("allows admin creation without a partner and uses the selected source", async () => {
     await createSite({ id: "admin-1", role: Role.ADMIN }, { ...input, customerMobile: "9123456789", source: SiteSource.WALK_IN });
     expect(fake.site.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ partnerId: null, createdById: "admin-1", source: SiteSource.WALK_IN, selfReferral: false }) }));
+  });
+  it("keeps partner responses free of internal fields", () => {
+    const api = readFileSync("src/app/api/sites/route.ts", "utf8"); const page = readFileSync("src/app/partner/page.tsx", "utf8"); const service = readFileSync("src/server/sites.ts", "utf8");
+    for (const field of ["internalOwnerNotes", "rejectionReason", "isTrusted"]) { expect(api).not.toContain(field); expect(page).not.toContain(field); }
+    expect(service).toContain("selfReferral: user.role === Role.OWNER || user.role === Role.ADMIN");
   });
 });
