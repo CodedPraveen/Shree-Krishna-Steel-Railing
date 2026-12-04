@@ -78,10 +78,12 @@ export function createSmsProvider(
   if (isPreviewEnvironment(environment)) return new PreviewSmsProvider();
   return new DevSmsProvider(environment);
 }
-export const smsProvider: SmsProvider = createSmsProvider(
-  process.env,
-  process.env as SmsConfig,
-);
+export function getSmsProvider(): SmsProvider {
+  return createSmsProvider(process.env, process.env as SmsConfig);
+}
+export const smsProvider: SmsProvider = {
+  sendOtp: (mobile, code) => getSmsProvider().sendOtp(mobile, code),
+};
 
 export function generateOtp() {
   return randomInt(100000, 1000000).toString();
