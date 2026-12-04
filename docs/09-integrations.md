@@ -2,7 +2,15 @@
 
 ## SMS OTP
 
-Choose an India-capable provider that supports OTP delivery and DLT registration requirements. Register sender/template details as required, keep provider credentials server-side, handle delivery failures, and monitor spend and abuse.
+Use MSG91's OTP API (`https://control.msg91.com/api/v5/otp`) with these server-side environment variables:
+
+- `SMS_PROVIDER=india`
+- `SMS_PROVIDER_API_KEY`: MSG91 authkey
+- `SMS_SENDER_ID`: DLT-registered sender ID, for example `SKRAIL`
+- `SMS_TEMPLATE_ID`: MSG91/DLT-registered OTP template ID
+- `SMS_ENTITY_ID`: DLT-registered entity ID
+
+The OTP is sent through MSG91 using the registered template. The template text, including its OTP placeholder and any punctuation or spacing, must match the DLT registration exactly. Keep credentials server-side, handle delivery failures as unavailable SMS service, and monitor spend and abuse.
 
 ## WhatsApp Business API
 

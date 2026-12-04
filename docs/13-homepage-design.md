@@ -2,14 +2,14 @@
 
 ## Design tokens
 
-| Token | Value | Use |
-|---|---|---|
-| Ground | `#F4F2EE` | Main page background |
-| Card | `#FFFFFF` | Cards and content sections |
-| Border | `#E2DED6` | Quiet separators |
-| Ink | `#1B1F24` | Text and dark sections |
-| Secondary | `#4A4F57` | Supporting text |
-| Accent | `#B4531A` | Primary actions, links, step numbers |
+| Token     | Value     | Use                                  |
+| --------- | --------- | ------------------------------------ |
+| Ground    | `#F4F2EE` | Main page background                 |
+| Card      | `#FFFFFF` | Cards and content sections           |
+| Border    | `#E2DED6` | Quiet separators                     |
+| Ink       | `#1B1F24` | Text and dark sections               |
+| Secondary | `#4A4F57` | Supporting text                      |
+| Accent    | `#B4531A` | Primary actions, links, step numbers |
 
 Headings use Space Grotesk 600/700. Body text uses Inter 400/500/600 and is at least 16px. The UI uses one copper accent, no gradients, and visible keyboard focus states. Layout is mobile-first at 390px, then scales to tablet and desktop.
 

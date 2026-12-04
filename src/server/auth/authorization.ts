@@ -1,7 +1,10 @@
 import { Role } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "./session";
-export function ensureRole(role: Role, roles: Role | Role[]) { const allowed = Array.isArray(roles) ? roles : [roles]; if (!allowed.includes(role)) throw new Error("FORBIDDEN"); }
+export function ensureRole(role: Role, roles: Role | Role[]) {
+  const allowed = Array.isArray(roles) ? roles : [roles];
+  if (!allowed.includes(role)) throw new Error("FORBIDDEN");
+}
 
 export async function requireRole(roles: Role | Role[]) {
   const user = await getCurrentUser();
@@ -19,5 +22,15 @@ export async function requireAdminPage() {
   return user;
 }
 
-export function authorizationStatus(error: unknown) { if (error instanceof Error && error.message === "UNAUTHENTICATED") return 401; if (error instanceof Error && error.message === "FORBIDDEN") return 403; return 500; }
-export function adminPageDestination(user: { role: Role; status: string } | null) { if (!user || user.status !== "ACTIVE") return "/login"; if (user.role === Role.PARTNER) return "/partner"; return null; }
+export function authorizationStatus(error: unknown) {
+  if (error instanceof Error && error.message === "UNAUTHENTICATED") return 401;
+  if (error instanceof Error && error.message === "FORBIDDEN") return 403;
+  return 500;
+}
+export function adminPageDestination(
+  user: { role: Role; status: string } | null,
+) {
+  if (!user || user.status !== "ACTIVE") return "/login";
+  if (user.role === Role.PARTNER) return "/partner";
+  return null;
+}

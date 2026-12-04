@@ -10,10 +10,21 @@ export async function POST(request: NextRequest) {
   try {
     const mobile = normalizeMobile(body.mobile ?? "");
     const user = await prisma.user.findUnique({ where: { mobile } });
-    const valid = user?.status === "ACTIVE" && /^\d{6}$/.test(body.code ?? "") && await verifyOtp(mobile, body.code);
-    if (!valid || !user) { await audit("FAILED_OTP", "Auth", undefined, user?.id); return NextResponse.json({ error: "Invalid or expired OTP" }, { status: 401 }); }
+    const valid =
+      user?.status === "ACTIVE" &&
+      /^\d{6}$/.test(body.code ?? "") &&
+      (await verifyOtp(mobile, body.code));
+    if (!valid || !user) {
+      await audit("FAILED_OTP", "Auth", undefined, user?.id);
+      return NextResponse.json(
+        { error: "Invalid or expired OTP" },
+        { status: 401 },
+      );
+    }
     await createSession(user.id);
     await audit("LOGIN", "Session", undefined, user.id);
     return NextResponse.json({ role: user.role });
-  } catch { return NextResponse.json({ error: "Invalid request" }, { status: 400 }); }
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 }

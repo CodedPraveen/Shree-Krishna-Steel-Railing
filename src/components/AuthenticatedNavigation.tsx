@@ -10,7 +10,9 @@ const adminLinks = [
   { href: "/admin/users", label: "Users" },
 ];
 export function navigationLinks(role: Role) {
-  return role === Role.PARTNER ? [{ href: "/partner", label: "My Sites" }] : adminLinks;
+  return role === Role.PARTNER
+    ? [{ href: "/partner", label: "My Sites" }]
+    : adminLinks;
 }
 export function AuthenticatedNavigation({
   role,

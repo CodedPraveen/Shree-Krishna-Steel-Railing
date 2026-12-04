@@ -10,9 +10,9 @@ Phase 1 acceptance status: [x] Next.js App Router + TypeScript + Tailwind; [x] P
 
 ### Phase 1 deployment notes
 
-Use Supabase Postgres for `DATABASE_URL` and run the first Prisma migration from a controlled environment. Deploy the Next.js app with Vercel, configure the build command `npm run build`, and add `DATABASE_URL`, `SESSION_SECRET`, `OWNER_NAME`, and `OWNER_MOBILE` as Vercel environment variables. Run the owner seed once against the intended environment. Configure separate Vercel environments and Supabase projects or credentials for preview and production. The production SMS provider remains stubbed until India DLT registration and provider credentials are approved.
+Use Supabase Postgres for `DATABASE_URL` and run the first Prisma migration from a controlled environment. Deploy the Next.js app with Vercel, configure the build command `npm run build`, and add `DATABASE_URL`, `SESSION_SECRET`, `OWNER_NAME`, and `OWNER_MOBILE` as Vercel environment variables. Run the owner seed once against the intended environment. Configure separate Vercel environments and Supabase projects or credentials for preview and production. Production SMS uses MSG91 once India DLT registration and provider credentials are approved and configured.
 
-Launch checklist: [ ] Set real owner phone, WhatsApp number, address, and working hours in `src/content/home.ts`; Vercel production builds fail clearly while any remain placeholders. Local development and Vercel preview builds may use placeholders. [ ] Configure a real SMS provider for production (`SMS_PROVIDER=india` and `SMS_PROVIDER_API_KEY`); DevSmsProvider is forbidden in production, preview login is disabled, and OTP codes are never logged outside local development.
+Launch checklist: [ ] Set real owner phone, WhatsApp number, address, and working hours in `src/content/home.ts`; Vercel production builds fail clearly while any remain placeholders. Local development and Vercel preview builds may use placeholders. [ ] Configure MSG91 for production with `SMS_PROVIDER=india`, `SMS_PROVIDER_API_KEY`, `SMS_SENDER_ID`, `SMS_TEMPLATE_ID`, and `SMS_ENTITY_ID`; DevSmsProvider is forbidden in production, preview login is disabled, and OTP codes are never logged outside local development.
 Launch checklist: [ ] Move rate limiting to a database or Upstash before production.
 
 ## Phase 2: Core flow
