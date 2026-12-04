@@ -7,7 +7,8 @@ export const messages = {
     sendCode: "Send OTP",
     verifyCode: "Verify OTP",
     otpLabel: "One-time code",
-    contactShop: "If this number is registered, you will receive an OTP. Otherwise, contact the shop.",
+    contactShop:
+      "If this number is registered, you will receive an OTP. Otherwise, contact the shop.",
     dashboard: "Dashboard",
     logout: "Log out",
     users: "User management",
@@ -18,7 +19,8 @@ export const messages = {
     quoteWhatsApp: "Get a free quote on WhatsApp",
     callUs: "Call us",
     heroTitle: "Strong, clean steel railings for your home",
-    heroSupport: "Made locally with careful measurements, solid materials, and clean installation.",
+    heroSupport:
+      "Made locally with careful measurements, solid materials, and clean installation.",
     trustYears: "Years of experience",
     trustProjects: "Projects completed",
     trustMaterial: "Material we use",
@@ -26,24 +28,31 @@ export const messages = {
     placeholderPhoto: "Real project photo coming soon",
     whatWeMake: "What we make",
     balconyTitle: "Balcony railings",
-    balconyDescription: "Safe, simple railings that suit the front of your home.",
+    balconyDescription:
+      "Safe, simple railings that suit the front of your home.",
     staircaseTitle: "Staircase railings",
-    staircaseDescription: "Comfortable handrails and strong support for daily use.",
+    staircaseDescription:
+      "Comfortable handrails and strong support for daily use.",
     gatesTitle: "Gates and grills",
     gatesDescription: "Practical steel gates and grills made for your space.",
     recentWork: "Our recent work",
     workCaption: "Project details will be added with real photos.",
     howItWorks: "How it works",
     stepOneTitle: "Tell us what you need",
-    stepOneDescription: "Send a message or call with a few details about your home.",
+    stepOneDescription:
+      "Send a message or call with a few details about your home.",
     stepTwoTitle: "Free site visit and quote",
-    stepTwoDescription: "We visit, take measurements, and explain the quote clearly.",
+    stepTwoDescription:
+      "We visit, take measurements, and explain the quote clearly.",
     stepThreeTitle: "We install",
-    stepThreeDescription: "Our team completes the work with care and keeps the site tidy.",
+    stepThreeDescription:
+      "Our team completes the work with care and keeps the site tidy.",
     testimonials: "What customers say",
-    testimonialPlaceholder: "Real customer testimonials will be added after owner approval.",
+    testimonialPlaceholder:
+      "Real customer testimonials will be added after owner approval.",
     partnerTitle: "Know someone who needs a railing?",
-    partnerDescription: "Send us a customer. We call them to confirm. When the work is completed and the customer has paid, you receive a bonus decided by the owner, paid in cash or UPI.",
+    partnerDescription:
+      "Send us a customer. We call them to confirm. When the work is completed and the customer has paid, you receive a bonus decided by the owner, paid in cash or UPI.",
     partnerNote: "Accounts are created by the shop after a quick KYC.",
     partnerLogin: "Partner login",
     address: "Address",
@@ -62,7 +71,8 @@ export const messages = {
     notesOptional: "Notes (optional)",
     submitSite: "Submit site",
     siteSubmitted: "Site submitted. The owner will call to verify it.",
-    siteSubmissionError: "We could not submit this site. Please check the details and try again.",
+    siteSubmissionError:
+      "We could not submit this site. Please check the details and try again.",
     duplicateCustomerMobile: "This customer mobile number is already recorded.",
     rateLimitedSite: "Too many submissions. Please try again later.",
     invalidCustomerMobile: "Enter a valid 10-digit mobile number",
@@ -85,4 +95,7 @@ export const messages = {
   },
 } as const;
 
-export const t = (key: keyof typeof messages.en, locale: keyof typeof messages = "en") => messages[locale][key];
+export const t = (
+  key: keyof typeof messages.en,
+  locale: keyof typeof messages = "en",
+) => messages[locale][key];

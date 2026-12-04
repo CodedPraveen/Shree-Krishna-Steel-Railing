@@ -201,7 +201,8 @@ export function SiteReviewClient({ site }: { site: Site }) {
         <section className="mt-8 rounded-2xl border border-border bg-card p-5">
           <h2 className="font-heading text-2xl font-semibold">Bonus</h2>
           <p className="mt-2 text-secondary">
-          Status: {site.bonus?.status ?? "NOT_DUE"}{site.bonus && site.bonus.amount == null && " · Amount needed"}
+            Status: {site.bonus?.status ?? "NOT_DUE"}
+            {site.bonus && site.bonus.amount == null && " · Amount needed"}
             {site.bonus?.holdUntil &&
               ` · Hold until ${new Date(site.bonus.holdUntil).toLocaleDateString()}`}
           </p>
@@ -290,11 +291,24 @@ export function SiteReviewClient({ site }: { site: Site }) {
           </div>
         </section>
       )}
-      {site.bonus && site.bonus.status !== "PAID" && site.bonus.status !== "VOID" && (
-        <button disabled={busy} className="mt-3 rounded-xl border border-red-300 px-4 py-2 text-red-700 disabled:opacity-50" onClick={() => { const reason = window.prompt("Reason for voiding bonus"); if (reason) request(`/api/admin/sites/${site.id}/bonus`, { action: "void", reason }); }}>
-          Void bonus
-        </button>
-      )}
+      {site.bonus &&
+        site.bonus.status !== "PAID" &&
+        site.bonus.status !== "VOID" && (
+          <button
+            disabled={busy}
+            className="mt-3 rounded-xl border border-red-300 px-4 py-2 text-red-700 disabled:opacity-50"
+            onClick={() => {
+              const reason = window.prompt("Reason for voiding bonus");
+              if (reason)
+                request(`/api/admin/sites/${site.id}/bonus`, {
+                  action: "void",
+                  reason,
+                });
+            }}
+          >
+            Void bonus
+          </button>
+        )}
       <section className="mt-8">
         <h2 className="font-heading text-2xl font-semibold">
           Internal owner notes
