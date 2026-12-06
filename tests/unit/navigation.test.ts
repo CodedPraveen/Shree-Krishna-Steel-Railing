@@ -8,6 +8,7 @@ describe("authenticated navigation", () => {
       "Sites",
       "Bonuses",
       "Partners",
+      "Homepage content",
       "Users",
     ]);
     expect(navigationLinks(Role.PARTNER).map((link) => link.label)).toEqual([

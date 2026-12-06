@@ -7,6 +7,7 @@ const adminLinks = [
   { href: "/admin/sites", label: "Sites" },
   { href: "/admin/bonuses", label: "Bonuses" },
   { href: "/admin/partners", label: "Partners" },
+  { href: "/admin/content", label: "Homepage content" },
   { href: "/admin/users", label: "Users" },
 ];
 export function navigationLinks(role: Role) {

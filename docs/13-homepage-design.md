@@ -29,7 +29,7 @@ Headings use Space Grotesk 600/700. Body text uses Inter 400/500/600 and is at l
 
 Homepage content lives in `src/content/home.ts`, separate from components. It contains shop/contact data, trust values, service keys, photo records, and testimonial records. Missing photos, numbers, testimonials, and contact details are nullable and render explicit placeholders. Components must use this data rather than hardcoded business claims.
 
-When Phase 3 adds admin editing, the same shape should be backed by database content while preserving the null/placeholder behavior until the owner supplies real data. Photo records must use `next/image` with fixed aspect ratios, responsive `sizes`, and lazy loading except for the hero image.
+The admin homepage-content panel backs photo and testimonial records with the database. Only published records appear publicly; until the owner publishes real content, the static null/placeholder values remain visible. Photo records use `next/image` with fixed aspect ratios, responsive `sizes`, and lazy loading except for the hero image. The first implementation accepts approved image URLs; Supabase Storage upload wiring remains a later integration step.
 
 ## Content and trust rules
 
