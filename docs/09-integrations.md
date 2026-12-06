@@ -30,6 +30,14 @@ Set `SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_URL` to the project URL. Set `SUPAB
 
 For the full 5 MiB upload limit on Vercel, enable the [larger request body option](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib) with `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` and the required Performance memory setting.
 
+## Partner help
+
+Set the server-only `GEMINI_API_KEY` from [Google AI Studio](https://aistudio.google.com/). Partner help uses Gemini 2.5 Flash through the [Gemini REST API](https://ai.google.dev/api/generate-content). Free-tier availability and quotas depend on the project. Google lists free-tier content as usable to improve its products, so keep customer and account details out of chat. [Gemini pricing and data use](https://ai.google.dev/gemini-api/docs/pricing)
+
+The server sends the question and up to six recent chat messages to Gemini. It supplies no business records and logs neither prompts nor replies. On provider failure or timeout the bubble directs partners to WhatsApp.
+
+Launch checklist: [ ] Move the partner-help limit of 20 requests per partner per hour from in-memory storage to Upstash before production.
+
 ## Ads tracking
 
 Phase 5 adds Meta Pixel and Google tag. Capture UTM source/medium/campaign/content/term on public leads and preserve attribution through application/site creation. Document consent and regional privacy behavior before enabling non-essential tracking.

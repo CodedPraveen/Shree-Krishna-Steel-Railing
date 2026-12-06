@@ -1,6 +1,8 @@
 import { Role } from "@prisma/client";
 import { requireRole } from "@/server/auth/authorization";
 import { AuthenticatedShell } from "@/components/AuthenticatedShell";
+import { HelpBubble } from "@/components/HelpBubble";
+import { homeContent, whatsappLink } from "@/content/home";
 export default async function PartnerLayout({
   children,
 }: {
@@ -9,7 +11,8 @@ export default async function PartnerLayout({
   const user = await requireRole(Role.PARTNER);
   return (
     <AuthenticatedShell role={user.role} name={user.name}>
-      {children}
+      <div className="pb-24">{children}</div>
+      <HelpBubble whatsappHref={whatsappLink(homeContent.contact.whatsapp)} />
     </AuthenticatedShell>
   );
 }
