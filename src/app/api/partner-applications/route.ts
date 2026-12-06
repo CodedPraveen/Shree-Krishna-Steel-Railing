@@ -5,8 +5,8 @@ import { allowRateLimit } from "@/server/security/rate-limit";
 import {
   applicationSchema,
   INTERNAL_DUPLICATE_MESSAGE,
-  ownerWhatsAppLink,
 } from "@/server/partner-applications";
+import { scheduleWhatsApp } from "@/server/notifications/whatsapp";
 
 export async function POST(request: NextRequest) {
   const ip =
@@ -49,10 +49,10 @@ export async function POST(request: NextRequest) {
         data: { ...parsed, mobile },
       });
     }
-    return NextResponse.json(
-      { ok: true, whatsappUrl: ownerWhatsAppLink({ ...parsed, mobile }) },
-      { status: 201 },
+    scheduleWhatsApp((n) =>
+      n.sendToOwner("newApplication", { ...parsed, mobile }),
     );
+    return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

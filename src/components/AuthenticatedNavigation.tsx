@@ -3,12 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Role } from "@prisma/client";
+import { notificationCopy } from "@/lib/whatsapp-copy";
 const adminLinks = [
   { href: "/admin/sites", label: "Sites" },
   { href: "/admin/bonuses", label: "Bonuses" },
   { href: "/admin/partners", label: "Partners" },
   { href: "/admin/content", label: "Homepage content" },
   { href: "/admin/applications", label: "Applications" },
+  { href: "/admin/notifications", label: notificationCopy.title },
   { href: "/admin/users", label: "Users" },
 ];
 export function navigationLinks(role: Role) {
@@ -27,6 +29,21 @@ export function AuthenticatedNavigation({
   const [open, setOpen] = useState(false);
   const [pendingApplications, setPendingApplications] = useState(0);
   const links = navigationLinks(role);
+  const [pendingNotifications, setPendingNotifications] = useState(0);
+  useEffect(() => {
+    if (role === Role.PARTNER) return;
+    const refresh = () => {
+      void fetch("/api/admin/notifications?count=1")
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (data) setPendingNotifications(data.pendingCount);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    window.addEventListener("notifications-updated", refresh);
+    return () => window.removeEventListener("notifications-updated", refresh);
+  }, [role, path]);
   useEffect(() => {
     if (role === Role.PARTNER) return;
     void fetch("/api/admin/applications?status=PENDING")
@@ -68,6 +85,11 @@ export function AuthenticatedNavigation({
                 className={`min-h-11 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent ${path.startsWith(link.href) ? "bg-accent/10 text-accent" : "text-secondary hover:text-ink"}`}
               >
                 {link.label}
+                {link.href === "/admin/notifications" && (
+                  <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs text-white">
+                    {pendingNotifications}
+                  </span>
+                )}
                 {link.href === "/admin/applications" &&
                   pendingApplications > 0 && (
                     <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs text-white">

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Role } from "@prisma/client";
+import { scheduleWhatsApp } from "@/server/notifications/whatsapp";
 import { requireRole, authorizationStatus } from "@/server/auth/authorization";
 import { recordPayment } from "@/server/core-flow";
 export async function POST(
@@ -9,7 +10,14 @@ export async function POST(
   try {
     const a = await requireRole([Role.OWNER, Role.ADMIN]);
     return NextResponse.json(
-      { payment: await recordPayment(a, (await params).id, await r.json()) },
+      {
+        payment: await recordPayment(
+          a,
+          (await params).id,
+          await r.json(),
+          scheduleWhatsApp,
+        ),
+      },
       { status: 201 },
     );
   } catch (e) {

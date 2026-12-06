@@ -14,6 +14,10 @@ The OTP is sent through MSG91 using the registered template. The template text, 
 
 ## WhatsApp Business API
 
+`WaLinkProvider` queues pending notifications for Owner/Admin at `/admin/notifications`. Open WhatsApp from the queue, send the prefilled message, and mark it sent. `OWNER_MOBILE` is the owner destination and `PUBLIC_SITE_URL` optionally supplies the canonical URL for partner approval messages. Partner application submissions now queue the owner message server-side.
+
+`WhatsAppApiProvider` is a stub selected when both optional credentials are set. Leave them blank while using the manual queue. To enable real WhatsApp API messages, set WHATSAPP_API_TOKEN and WHATSAPP_PHONE_NUMBER_ID and implement WhatsAppApiProvider.sendToOwner and sendToPartner.
+
 Phase 4 uses Meta WhatsApp Business API. Complete Meta business verification, configure approved message templates, capture consent where required, and send only the fields needed for owner notification. Record provider message IDs and delivery status without exposing secrets.
 
 ## Supabase

@@ -24,23 +24,6 @@ export function applicationStatusMessage(status: PartnerApplicationStatus) {
     return "Not approved at this time";
   return "Under review";
 }
-export function ownerWhatsAppLink(input: {
-  name: string;
-  mobile: string;
-  address: string;
-  heardFrom: string;
-}) {
-  const owner = process.env.OWNER_MOBILE?.replace(/\D/g, "");
-  if (!owner) return null;
-  const message = [
-    `New partner application`,
-    `Name: ${input.name}`,
-    `Mobile: ${input.mobile}`,
-    `Address: ${input.address}`,
-    `Heard about us: ${input.heardFrom}`,
-  ].join("\n");
-  return `https://wa.me/${owner}?text=${encodeURIComponent(message)}`;
-}
 
 export async function approveApplication(
   id: string,

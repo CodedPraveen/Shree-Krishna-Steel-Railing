@@ -59,6 +59,80 @@ function completed(
   });
 }
 describe("money rules", () => {
+  it.each([false, true])(
+    "queues payment bonus with trusted=%s only when the amount exists",
+    async (trusted) => {
+      completed({
+        id: partner.id,
+        isTrusted: trusted,
+        mobile: "+919876543210",
+      });
+      const notify = vi.fn();
+      await recordPayment(admin, "site-1", payment, notify);
+      expect(notify).not.toHaveBeenCalled();
+      fake.bonus.create.mockResolvedValue({
+        id: "bonus-1",
+        amount: 100,
+        holdUntil: trusted ? null : date,
+      });
+      await recordPayment(admin, "site-2", payment, notify);
+      const sendToPartner = vi.fn();
+      await notify.mock.calls[0][0]({ sendToPartner });
+      expect(sendToPartner).toHaveBeenCalledWith(
+        "+919876543210",
+        trusted ? "bonusInstant" : "bonusHeld",
+        {
+          amount: "100",
+          holdUntil: trusted ? "" : "01 Jan 2026",
+        },
+      );
+    },
+  );
+
+  it("queues approved and paid bonuses with the committed amounts", async () => {
+    fake.site.findUnique.mockResolvedValue({
+      customerName: "Customer",
+      partner: { mobile: "+919876543210" },
+    });
+    fake.bonus.findUnique
+      .mockResolvedValueOnce({
+        id: "bonus",
+        amount: 100,
+        status: BonusStatus.ON_HOLD,
+      })
+      .mockResolvedValueOnce({
+        id: "bonus",
+        amount: 100,
+        status: BonusStatus.APPROVED,
+      });
+    const notify = vi.fn();
+    await approveBonus(admin, "site-1", notify);
+    await payBonus(
+      admin,
+      "site-1",
+      { method: "UPI", reference: "123" },
+      notify,
+    );
+    const sendToPartner = vi.fn();
+    for (const [send] of notify.mock.calls) await send({ sendToPartner });
+    expect(sendToPartner).toHaveBeenNthCalledWith(
+      1,
+      "+919876543210",
+      "bonusApproved",
+      { amount: "100", customerName: "Customer" },
+    );
+    expect(sendToPartner).toHaveBeenNthCalledWith(
+      2,
+      "+919876543210",
+      "bonusPaid",
+      {
+        amount: "100",
+        customerName: "Customer",
+        method: "UPI",
+        reference: "123",
+      },
+    );
+  });
   it("requires positive integer INR and completed sites", async () => {
     completed();
     await expect(
