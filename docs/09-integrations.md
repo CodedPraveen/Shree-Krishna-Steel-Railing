@@ -24,6 +24,12 @@ Phase 4 uses Meta WhatsApp Business API. Complete Meta business verification, co
 
 Use Postgres through Prisma and Supabase Storage for portfolio photos. Define private upload permissions and a deliberate public-read policy for published photos. Keep migrations in source control and separate environments.
 
+Create the `homepage-photos` bucket in each Supabase project. Keep it private by default, set a 5 MiB file limit, and allow only `image/jpeg`, `image/png`, and `image/webp`. Private buckets use one-hour signed URLs refreshed when published content is rendered. A public bucket uses CDN URLs and makes draft objects accessible to anyone who has the URL.
+
+Set `SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_URL` to the project URL. Set `SUPABASE_SERVICE_ROLE_KEY` in server-side environment settings only. Apply the Prisma migration before serving the updated homepage. Add your Supabase project domain to next.config.js remotePatterns before deploying. This repository uses `next.config.ts` and derives those patterns from the configured project URLs.
+
+For the full 5 MiB upload limit on Vercel, enable the [larger request body option](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib) with `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` and the required Performance memory setting.
+
 ## Ads tracking
 
 Phase 5 adds Meta Pixel and Google tag. Capture UTM source/medium/campaign/content/term on public leads and preserve attribution through application/site creation. Document consent and regional privacy behavior before enabling non-essential tracking.

@@ -3,17 +3,24 @@ import { Role } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/server/audit";
+import { removeManagedPhoto } from "@/server/homepage-storage";
 import { authorizationStatus, requireRole } from "@/server/auth/authorization";
 
+const imageUrl = z
+  .string()
+  .trim()
+  .url()
+  .refine((value) => /^https?:\/\//i.test(value));
 const photoSchema = z.object({
   type: z.literal("photo"),
-  src: z.string().trim().url(),
+  src: imageUrl,
   alt: z.string().trim().min(2).max(160),
   caption: z.string().trim().max(240).optional(),
   sortOrder: z.number().int().min(0).max(999).default(0),
   published: z.boolean().default(false),
 });
 const testimonialSchema = z.object({
+  photoSrc: imageUrl.optional(),
   type: z.literal("testimonial"),
   name: z.string().trim().min(2).max(120),
   area: z.string().trim().max(120).optional(),
@@ -78,6 +85,7 @@ export async function POST(request: NextRequest) {
         name: data.name,
         area: data.area || null,
         quote: data.quote,
+        photoSrc: data.photoSrc,
         sortOrder: data.sortOrder,
         published: data.published,
       },
@@ -111,17 +119,18 @@ export async function DELETE(request: NextRequest) {
   try {
     const actor = await requireRole([Role.OWNER, Role.ADMIN]);
     const data = deleteSchema.parse(await request.json());
-    if (data.type === "photo") {
-      await prisma.portfolioPhoto.delete({ where: { id: data.id } });
-    } else {
-      await prisma.testimonial.delete({ where: { id: data.id } });
-    }
+    const src =
+      data.type === "photo"
+        ? (await prisma.portfolioPhoto.delete({ where: { id: data.id } })).src
+        : (await prisma.testimonial.delete({ where: { id: data.id } }))
+            .photoSrc;
     await audit(
       `CONTENT_${data.type.toUpperCase()}_DELETED`,
       data.type === "photo" ? "PortfolioPhoto" : "Testimonial",
       data.id,
       actor.id,
     );
+    if (src) await removeManagedPhoto(src);
     return NextResponse.json({ ok: true });
   } catch (error) {
     const status = authorizationStatus(error);

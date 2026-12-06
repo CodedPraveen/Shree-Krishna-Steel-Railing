@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { homeContent, phoneLink, whatsappLink } from "@/content/home";
 import { getPublishedHomeContent } from "@/server/content";
+import { managedPhotoPath } from "@/server/homepage-storage";
 import { messages } from "@/lib/i18n";
 
 const copy = messages.en;
@@ -160,6 +161,7 @@ export default async function Home() {
                   {photo.src ? (
                     <Image
                       src={photo.src}
+                      unoptimized={!managedPhotoPath(photo.src)}
                       alt={photo.alt}
                       width={800}
                       height={600}
@@ -214,6 +216,17 @@ export default async function Home() {
                         key={item.id}
                         className="rounded-xl border border-border p-6"
                       >
+                        {item.photoSrc && (
+                          <Image
+                            src={item.photoSrc}
+                            alt=""
+                            width={64}
+                            height={64}
+                            sizes="64px"
+                            unoptimized={!managedPhotoPath(item.photoSrc)}
+                            className="mb-4 h-16 w-16 rounded-full object-cover"
+                          />
+                        )}
                         <p className="leading-7 text-secondary">
                           “{item.quote}”
                         </p>
