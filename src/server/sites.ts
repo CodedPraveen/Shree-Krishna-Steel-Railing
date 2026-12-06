@@ -5,6 +5,7 @@ import { normalizeIndianMobile } from "@/server/auth/mobile";
 import { allowRateLimit } from "@/server/security/rate-limit";
 import { t } from "@/lib/i18n";
 import { WORK_TYPES } from "@/lib/site-options";
+import { utmSchema } from "@/lib/tracking/utm";
 
 export const siteInputSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
@@ -29,6 +30,7 @@ export const siteInputSchema = z.object({
     .transform((value) => value || undefined),
   partnerId: z.string().cuid().nullable().optional(),
   source: z.nativeEnum(SiteSource).optional(),
+  source_utm: utmSchema.nullish(),
 });
 
 export function siteStatusLabel(status: SiteStatus) {
@@ -81,7 +83,7 @@ export async function createSite(
   input: unknown,
 ) {
   const data = siteInputSchema.parse(input);
-  const siteData = { ...data };
+  const { source_utm: attribution, ...siteData } = data;
   delete siteData.otherWorkType;
   let customerMobile: string;
   try {
@@ -125,6 +127,12 @@ export async function createSite(
           customerMobile,
           partnerId,
           source,
+          sourceUtm:
+            actor.role === Role.PARTNER &&
+            attribution &&
+            Object.keys(attribution).length
+              ? JSON.stringify(attribution)
+              : null,
           selfReferral,
           createdById: actor.id,
           status: SiteStatus.NEW,

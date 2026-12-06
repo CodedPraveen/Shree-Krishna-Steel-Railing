@@ -4,6 +4,9 @@ import { FormEvent, useState } from "react";
 import { SiteSource } from "@prisma/client";
 import { t } from "@/lib/i18n";
 import { WORK_TYPES } from "@/lib/site-options";
+import { siteAttribution } from "@/lib/tracking/utm";
+import { trackEvent } from "@/lib/tracking/meta";
+import { trackGtagEvent } from "@/lib/tracking/google";
 
 type Props = {
   admin?: boolean;
@@ -16,6 +19,7 @@ export function SiteForm({ admin = false, partners = [] }: Props) {
   const [workType, setWorkType] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const element = event.currentTarget;
     setMessage("");
     setError("");
     setFieldErrors({});
@@ -28,7 +32,7 @@ export function SiteForm({ admin = false, partners = [] }: Props) {
     const response = await fetch("/api/sites", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, ...(!admin ? siteAttribution() : {}) }),
     });
     const result = await response.json();
     if (!response.ok) {
@@ -43,7 +47,11 @@ export function SiteForm({ admin = false, partners = [] }: Props) {
         );
       return;
     }
-    event.currentTarget.reset();
+    if (!admin && response.status === 200) {
+      trackEvent("Lead");
+      trackGtagEvent("generate_lead");
+    }
+    element.reset();
     setMessage(t("siteSubmitted"));
   }
   return (

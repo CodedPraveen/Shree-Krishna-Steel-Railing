@@ -56,6 +56,22 @@ describe("site submission", () => {
       "INVALID_CUSTOMER_MOBILE",
     );
   });
+  it("stores validated partner attribution as site JSON", async () => {
+    await createSite(
+      { id: "utm-partner", role: Role.PARTNER },
+      {
+        ...input,
+        source_utm: { utm_source: "facebook", utm_campaign: "summer" },
+      },
+    );
+    expect(fake.site.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          sourceUtm: '{"utm_source":"facebook","utm_campaign":"summer"}',
+        }),
+      }),
+    );
+  });
   it("applies the relaxed address/length rules and shared work types", () => {
     expect(() =>
       siteInputSchema.parse({

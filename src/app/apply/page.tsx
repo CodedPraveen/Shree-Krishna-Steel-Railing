@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { messages } from "@/lib/i18n";
+import { trackEvent } from "@/lib/tracking/meta";
+import { trackGtagEvent } from "@/lib/tracking/google";
 const copy = messages.en;
 const field = "mt-2 w-full rounded-xl border border-border bg-card px-4 py-3";
 const heardFrom = [
@@ -32,6 +34,8 @@ export default function ApplyPage() {
     const data = await response.json();
     if (!response.ok)
       return setError(data.error ?? "We could not submit your application.");
+    trackEvent("CompleteRegistration");
+    trackGtagEvent("sign_up");
     setSubmitted(true);
   }
   if (submitted)

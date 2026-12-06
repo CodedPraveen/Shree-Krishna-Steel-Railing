@@ -15,6 +15,8 @@
 
 ## Relations and indexes
 
+`Site.sourceUtm` is nullable text containing the validated UTM source, medium, and campaign as JSON when present.
+
 User has many Site and AuditEvent; Site optionally belongs to a partner and always records its creator. Add a unique normalized customer mobile index, (partnerId, createdAt), status indexes, and audit (entity, entityId, createdAt). Duplicate customer mobile uniqueness is transactional. Only Owner/Admin may update isTrusted; the change is audited.
 
 ## Draft Prisma schema

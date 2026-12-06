@@ -278,6 +278,9 @@ export default async function Home() {
             <p className="mt-3 text-sm leading-6 text-secondary">
               {copy.footerNote}
             </p>
+            <p className="mt-2 text-sm text-secondary">
+              This site uses cookies for analytics.
+            </p>
           </div>
           <div>
             <p className="font-semibold">{copy.address}</p>

@@ -40,4 +40,8 @@ Launch checklist: [ ] Move the partner-help limit of 20 requests per partner per
 
 ## Ads tracking
 
-Phase 5 adds Meta Pixel and Google tag. Capture UTM source/medium/campaign/content/term on public leads and preserve attribution through application/site creation. Document consent and regional privacy behavior before enabling non-essential tracking.
+Set `NEXT_PUBLIC_META_PIXEL_ID` to the Pixel ID from Meta Events Manager and `NEXT_PUBLIC_GOOGLE_TAG_ID` to a Google tag ID (`GT-…` or `G-…`). Each configured script loads after the page is interactive. Confirm events in Events Manager and Google DebugView. Disable Google Analytics’ automatic history-based page views when using the manual page-view events to avoid duplicate counts.
+
+The homepage saves `utm_source`, `utm_medium`, and `utm_campaign` in the current tab’s `sessionStorage` under `utm`. Partner site submissions send this data to the first-party site API, which saves it on the site and shows it under Source in admin. Apply the `sourceUtm` migration before deploying. Conversion calls carry no form fields or stored UTM values. Vendor scripts can independently observe browser URLs.
+
+The homepage footer says “This site uses cookies for analytics.” Launch checklist: [ ] Add a consent banner and gate analytics on consent before running real ad campaigns in regions covered by GDPR or India’s DPDP Act. Keep both IDs unset until the required controls are in place.
