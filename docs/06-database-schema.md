@@ -4,7 +4,7 @@
 
 - User: id, role (OWNER, ADMIN, PARTNER), name, mobile, address, isTrusted boolean default false, status, timestamps. No partner-level bonus amount field.
 - OtpChallenge: id, mobile, provider reference, expiresAt, attempts, consumedAt, createdAt.
-- PartnerApplication: id, name, mobile, address, OTP verification status, owner verification-call notes, KYC result, rejection reason, status, reviewedBy, reviewedAt.
+- PartnerApplication: id, name, unique normalized mobile, address, heardFrom, status (`PENDING`, `APPROVED`, `REJECTED`), KYC status, owner verification-call notes, internal rejection reason, reviewedBy, reviewedAt, timestamps.
 - Site: id, nullable partnerId, customerName, normalized customerMobile, address, approxLength free text, workType, notes, source, status (`NEW`, `APPROVED`, `REJECTED`, `COMPLETED`), selfReferral, createdById, createdAt. Bonus/payment fields are intentionally not part of this submission slice.
 - SiteStatusHistory: siteId, fromStatus nullable for creation, toStatus, changedById, optional reason, at.
 - SitePayment: one per site, positive INR amount, receivedAt, method, note, recordedById.
@@ -28,4 +28,4 @@ model Site { id String @id @default(cuid()); partnerId String; partner User @rel
 model AuditEvent { id String @id @default(cuid()); actorId String; entityType String; entityId String; action String; oldValue Json?; newValue Json?; createdAt DateTime @default(now()); @@index([entityType, entityId, createdAt]) }
 ```
 
-Phase 1 contains the User, OtpCode, Session, and AuditLog foundation. Phase 2 adds the partner-management migration for User.isTrusted and uses AuditLog for trusted-flag, profile, and account-status changes. This is a draft; final schema must include OTP, applications, content, attribution, full audit relations, and actor relations for bonus setting and approval.
+Phase 1 contains the User, OtpCode, Session, and AuditLog foundation. Phase 2 adds the partner-management migration for User.isTrusted and uses AuditLog for trusted-flag, profile, and account-status changes. Partner applications are stored in the `PartnerApplication` table; internal notes and rejection reasons are admin-only.

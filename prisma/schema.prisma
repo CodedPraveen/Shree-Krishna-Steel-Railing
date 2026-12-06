@@ -48,6 +48,11 @@ enum BonusPayMethod {
   UPI
   CASH
 }
+enum PartnerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
 
 model User {
   id           String      @id @default(cuid())
@@ -71,6 +76,25 @@ model User {
   bonusesApproved Bonus[] @relation("BonusApprovedBy")
   bonusesPaid Bonus[] @relation("BonusPaidBy")
   bonusesVoided Bonus[] @relation("BonusVoidedBy")
+  reviewedApplications PartnerApplication[] @relation("ApplicationReviewer")
+}
+
+model PartnerApplication {
+  id                String                   @id @default(cuid())
+  name              String
+  mobile            String                   @unique
+  address           String
+  heardFrom         String
+  status            PartnerApplicationStatus @default(PENDING)
+  kycStatus         String                   @default("PENDING")
+  rejectionReason   String?
+  verificationNotes String?
+  reviewedById      String?
+  reviewedBy        User?                    @relation("ApplicationReviewer", fields: [reviewedById], references: [id])
+  reviewedAt        DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  @@index([status, createdAt])
 }
 
 model Site {

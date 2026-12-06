@@ -22,5 +22,6 @@
 | Edit portfolio photos/testimonials |                            Yes |             No |             No |
 | View public portfolio              |                       No login |       No login |            Yes |
 | Submit partner application         |                       No login |             No |            Yes |
+| Review partner applications        |                            Yes |             No |             No |
 
 Authorization is enforced in backend handlers and database access, not only by hiding UI controls. Admin actions are themselves audit-logged where they change business state.
