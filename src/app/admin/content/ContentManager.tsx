@@ -18,6 +18,11 @@ type Testimonial = {
   sortOrder: number;
 };
 const field = "rounded-xl border border-slate-200 p-3";
+const imageTypes = "image/jpeg,image/png,image/webp";
+const uploadErrors: Record<string, string> = {
+  FILE_TOO_LARGE: "File too large",
+  UNSUPPORTED_TYPE: "Only JPEG, PNG or WebP allowed",
+};
 
 export default function ContentManager() {
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -38,6 +43,7 @@ export default function ContentManager() {
   });
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
   async function load() {
     const response = await fetch("/api/admin/content");
     const data = await response.json();
@@ -49,37 +55,76 @@ export default function ContentManager() {
   useEffect(() => {
     void load();
   }, []);
-  async function add(e: FormEvent, type: "photo" | "testimonial") {
+  async function add(
+    e: FormEvent<HTMLFormElement>,
+    type: "photo" | "testimonial",
+  ) {
     e.preventDefault();
+    if (busy) return;
     setError("");
     setMessage("");
-    const form = type === "photo" ? photo : testimonial;
-    const body = { type, ...form, sortOrder: Number(form.sortOrder) };
-    const response = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await response.json();
-    if (!response.ok) return setError(data.error ?? "Could not save content");
-    setMessage(type === "photo" ? "Photo saved." : "Testimonial saved.");
-    if (type === "photo")
-      setPhoto({
-        src: "",
-        alt: "",
-        caption: "",
-        sortOrder: "0",
-        published: true,
+    const element = e.currentTarget;
+    const file = new FormData(element).get("file");
+    let url = type === "photo" ? photo.src : undefined;
+    setBusy(true);
+    try {
+      if (file instanceof File && file.name) {
+        if (file.size > 5 * 1024 * 1024)
+          return setError(uploadErrors.FILE_TOO_LARGE);
+        if (!imageTypes.split(",").includes(file.type))
+          return setError(uploadErrors.UNSUPPORTED_TYPE);
+        const payload = new FormData();
+        payload.append("file", file);
+        const upload = await fetch("/api/admin/content/photos/upload", {
+          method: "POST",
+          body: payload,
+        });
+        if (upload.status === 413) return setError(uploadErrors.FILE_TOO_LARGE);
+        const result = await upload.json();
+        if (!upload.ok)
+          return setError(
+            uploadErrors[result.error] ?? "Upload failed, try again",
+          );
+        url = result.url;
+      }
+      if (type === "photo" && !url)
+        return setError("Choose a photo or enter an image URL.");
+      const form =
+        type === "photo"
+          ? { ...photo, src: url }
+          : { ...testimonial, photoSrc: url };
+      const body = { type, ...form, sortOrder: Number(form.sortOrder) };
+      const response = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
       });
-    else
-      setTestimonial({
-        name: "",
-        area: "",
-        quote: "",
-        sortOrder: "0",
-        published: true,
-      });
-    void load();
+      const data = await response.json();
+      if (!response.ok) return setError(data.error ?? "Could not save content");
+      element.reset();
+      setMessage(type === "photo" ? "Photo saved." : "Testimonial saved.");
+      if (type === "photo")
+        setPhoto({
+          src: "",
+          alt: "",
+          caption: "",
+          sortOrder: "0",
+          published: true,
+        });
+      else
+        setTestimonial({
+          name: "",
+          area: "",
+          quote: "",
+          sortOrder: "0",
+          published: true,
+        });
+      void load();
+    } catch {
+      setError("Upload failed, try again");
+    } finally {
+      setBusy(false);
+    }
   }
   async function remove(type: "photo" | "testimonial", id: string) {
     const response = await fetch("/api/admin/content", {
@@ -109,6 +154,12 @@ export default function ContentManager() {
           {message}
         </p>
       )}
+      {busy && (
+        <p role="status">
+          Uploading and saving content…{" "}
+          <progress aria-label="Upload progress" />
+        </p>
+      )}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <form
           onSubmit={(e) => void add(e, "photo")}
@@ -116,10 +167,19 @@ export default function ContentManager() {
         >
           <h2 className="text-xl font-semibold">Add project photo</h2>
           <div className="mt-4 grid gap-3">
+            <label>
+              Choose a project photo
+              <input
+                type="file"
+                name="file"
+                accept={imageTypes}
+                className={`${field} block w-full`}
+              />
+            </label>
             <input
-              required
               type="url"
-              placeholder="Image URL"
+              aria-label="External image URL"
+              placeholder="External image URL (optional)"
               className={field}
               value={photo.src}
               onChange={(e) => setPhoto({ ...photo, src: e.target.value })}
@@ -147,7 +207,10 @@ export default function ContentManager() {
               />{" "}
               Publish now
             </label>
-            <button className="rounded-xl bg-accent p-3 font-semibold text-white">
+            <button
+              disabled={busy}
+              className="rounded-xl bg-accent p-3 font-semibold text-white"
+            >
               Save photo
             </button>
           </div>
@@ -158,6 +221,15 @@ export default function ContentManager() {
         >
           <h2 className="text-xl font-semibold">Add testimonial</h2>
           <div className="mt-4 grid gap-3">
+            <label>
+              Customer photo (optional)
+              <input
+                type="file"
+                name="file"
+                accept={imageTypes}
+                className={`${field} block w-full`}
+              />
+            </label>
             <input
               required
               placeholder="Customer name"
@@ -199,7 +271,10 @@ export default function ContentManager() {
               />{" "}
               Publish now
             </label>
-            <button className="rounded-xl bg-accent p-3 font-semibold text-white">
+            <button
+              disabled={busy}
+              className="rounded-xl bg-accent p-3 font-semibold text-white"
+            >
               Save testimonial
             </button>
           </div>
