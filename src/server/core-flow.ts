@@ -8,6 +8,7 @@ import {
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { allowRateLimit } from "@/server/security/rate-limit";
+import type { scheduleWhatsApp } from "@/server/notifications/whatsapp";
 
 export const MAX_BONUS_PERCENT_OF_PAYMENT = Number(
   process.env.MAX_BONUS_PERCENT_OF_PAYMENT ?? 10,
@@ -116,6 +117,7 @@ export async function recordPayment(
   actor: { id: string; role: Role },
   siteId: string,
   input: unknown,
+  notify?: typeof scheduleWhatsApp,
 ) {
   admin(actor.role);
   const data = paymentSchema.parse(input);
@@ -123,7 +125,7 @@ export async function recordPayment(
   if (data.receivedAt > now) throw new Error("PAYMENT_DATE_IN_FUTURE");
   if (!allowRateLimit(`payment:${actor.id}`, 20, 60_000))
     throw new Error("RATE_LIMITED");
-  return prisma
+  const { payment, delivery } = await prisma
     .$transaction(async (tx) => {
       const site = await tx.site.findUnique({
         where: { id: siteId },
@@ -153,11 +155,17 @@ export async function recordPayment(
             newValue: data,
           },
         });
-        return updated;
+        return { payment: updated, delivery: null };
       }
       const payment = await tx.sitePayment.create({
         data: { siteId, ...data, recordedById: actor.id },
       });
+      let delivery: {
+        mobile: string;
+        amount: number;
+        holdUntil: Date | null;
+        trusted: boolean;
+      } | null = null;
       if (site.partnerId && site.partner) {
         const trusted = site.partner.isTrusted;
         const status = trusted ? BonusStatus.APPROVED : BonusStatus.ON_HOLD;
@@ -173,6 +181,13 @@ export async function recordPayment(
             approvedById: trusted ? actor.id : null,
           },
         });
+        if (bonus.amount != null)
+          delivery = {
+            mobile: site.partner.mobile,
+            amount: bonus.amount,
+            holdUntil: bonus.holdUntil,
+            trusted,
+          };
         await tx.auditLog.create({
           data: {
             action: "BONUS_CREATED",
@@ -195,7 +210,7 @@ export async function recordPayment(
           newValue: data,
         },
       });
-      return payment;
+      return { payment, delivery };
     })
     .catch((error: unknown) => {
       if (
@@ -207,6 +222,24 @@ export async function recordPayment(
         throw new Error("CONFLICT");
       throw error;
     });
+  if (delivery)
+    notify?.((n) =>
+      n.sendToPartner(
+        delivery.mobile,
+        delivery.trusted ? "bonusInstant" : "bonusHeld",
+        {
+          amount: String(delivery.amount),
+          holdUntil:
+            delivery.holdUntil?.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+              timeZone: "Asia/Kolkata",
+            }) ?? "",
+        },
+      ),
+    );
+  return payment;
 }
 
 export async function setBonusAmount(
@@ -300,9 +333,10 @@ export async function voidBonus(
 export async function approveBonus(
   actor: { id: string; role: Role },
   siteId: string,
+  notify?: typeof scheduleWhatsApp,
 ) {
   admin(actor.role);
-  return prisma.$transaction(async (tx) => {
+  const { updated, bonus } = await prisma.$transaction(async (tx) => {
     const bonus = await tx.bonus.findUnique({ where: { siteId } });
     if (!bonus || !bonus.amount) throw new Error("BONUS_AMOUNT_REQUIRED");
     if (bonus.status !== BonusStatus.ON_HOLD)
@@ -328,17 +362,30 @@ export async function approveBonus(
         newValue: { status: BonusStatus.APPROVED, approvedEarly: early },
       },
     });
-    return updated;
+    return { updated, bonus };
   });
+  notify?.(async (n) => {
+    const site = await prisma.site.findUnique({
+      where: { id: siteId },
+      select: { customerName: true, partner: { select: { mobile: true } } },
+    });
+    if (site?.partner)
+      await n.sendToPartner(site.partner.mobile, "bonusApproved", {
+        amount: String(bonus.amount),
+        customerName: site.customerName,
+      });
+  });
+  return updated;
 }
 export async function payBonus(
   actor: { id: string; role: Role },
   siteId: string,
   input: unknown,
+  notify?: typeof scheduleWhatsApp,
 ) {
   admin(actor.role);
   const data = paySchema.parse(input);
-  return prisma.$transaction(async (tx) => {
+  const { result, bonus } = await prisma.$transaction(async (tx) => {
     const bonus = await tx.bonus.findUnique({ where: { siteId } });
     if (!bonus || bonus.status !== BonusStatus.APPROVED || !bonus.amount)
       throw new Error("BONUS_NOT_APPROVED");
@@ -367,6 +414,20 @@ export async function payBonus(
         },
       },
     });
-    return result;
+    return { result, bonus };
   });
+  notify?.(async (n) => {
+    const site = await prisma.site.findUnique({
+      where: { id: siteId },
+      select: { customerName: true, partner: { select: { mobile: true } } },
+    });
+    if (site?.partner)
+      await n.sendToPartner(site.partner.mobile, "bonusPaid", {
+        amount: String(bonus.amount),
+        customerName: site.customerName,
+        method: data.method,
+        reference: data.reference ?? "",
+      });
+  });
+  return result;
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { scheduleWhatsApp } from "@/server/notifications/whatsapp";
 import { PartnerApplicationStatus, Role } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -56,6 +57,11 @@ export async function PATCH(
         id,
         actor.id,
         data.verificationNotes ?? "",
+      );
+      scheduleWhatsApp((n) =>
+        n.sendToPartner(user.mobile, "applicationApproved", {
+          siteUrl: process.env.PUBLIC_SITE_URL ?? request.nextUrl.origin,
+        }),
       );
       return NextResponse.json({
         ok: true,

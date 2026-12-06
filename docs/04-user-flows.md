@@ -22,7 +22,7 @@ The submission contains customer name, mobile, address, approximate length (free
 
 ## Partner onboarding
 
-Public visitors can submit `/apply` with name, normalized Indian mobile, address, and a source dropdown. The application is rate-limited, duplicate mobiles are rejected, and the owner receives a prefilled WhatsApp link. Applicants can check `/apply/status` using their mobile; public status never includes internal notes or rejection reasons.
+Public visitors can submit `/apply` with name, normalized Indian mobile, address, and a source dropdown. The application is rate-limited, duplicate mobiles are rejected, and the owner message is queued in the admin Notifications page. Applicants can check `/apply/status` using their mobile; public status never includes internal notes or rejection reasons.
 
 ```mermaid
 flowchart TD

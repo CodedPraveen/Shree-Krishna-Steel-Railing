@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { scheduleWhatsApp } from "@/server/notifications/whatsapp";
 import { Role, SiteStatus } from "@prisma/client";
 import { authorizationStatus, requireRole } from "@/server/auth/authorization";
 import { reviewSite, updateOwnerNotes } from "@/server/core-flow";
@@ -41,6 +42,24 @@ export async function PATCH(
       body.action === "notes"
         ? await updateOwnerNotes(actor, id, body.notes)
         : await reviewSite(actor, id, body.action as SiteStatus, body.reason);
+    const templates = {
+      APPROVED: "siteApproved",
+      REJECTED: "siteRejected",
+      COMPLETED: "siteCompleted",
+    } as const;
+    const template = templates[body.action as keyof typeof templates];
+    const partnerId = result.partnerId;
+    if (template && partnerId)
+      scheduleWhatsApp(async (n) => {
+        const partner = await prisma.user.findUnique({
+          where: { id: partnerId },
+          select: { mobile: true },
+        });
+        if (partner)
+          await n.sendToPartner(partner.mobile, template, {
+            customerName: result.customerName,
+          });
+      });
     return NextResponse.json({ result });
   } catch (e) {
     const s = authorizationStatus(e);

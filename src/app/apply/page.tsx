@@ -32,8 +32,6 @@ export default function ApplyPage() {
     const data = await response.json();
     if (!response.ok)
       return setError(data.error ?? "We could not submit your application.");
-    if (data.whatsappUrl)
-      window.open(data.whatsappUrl, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   }
   if (submitted)

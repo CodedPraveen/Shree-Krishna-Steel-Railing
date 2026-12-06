@@ -29,6 +29,8 @@ Acceptance: [x] mobile-first public homepage with header, hero, trust strip, ser
 
 ## Phase 4: Partner self-apply with KYC, and automatic WhatsApp notifications
 
+Site, bonus, and application events now queue WhatsApp messages for manual sending by Owner/Admin. Cloud API delivery remains pending. Payment-created bonuses with a null amount are skipped.
+
 Scope: public application, owner review, mandatory KYC checks, WhatsApp Business API notifications.
 
 Acceptance: [x] public applications validate/normalize mobile, prevent duplicates, rate-limit by IP, and expose only safe status text; [x] Owner/Admin review creates a verified PARTNER account or stores an internal rejection with audit events. Remaining Phase 4 acceptance: approved templates send automatic owner notifications with all required fields and partner mobile; failures are observable. Dependencies: KYC decision, Meta verification, consent/templates.

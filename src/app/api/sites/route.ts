@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { scheduleWhatsApp } from "@/server/notifications/whatsapp";
 import { Role } from "@prisma/client";
 import { authorizationStatus, requireRole } from "@/server/auth/authorization";
 import { createSite, listSitesForUser } from "@/server/sites";
@@ -21,6 +22,17 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireRole([Role.OWNER, Role.ADMIN, Role.PARTNER]);
     const site = await createSite(user, await request.json());
+    if (user.role === Role.PARTNER)
+      scheduleWhatsApp((n) =>
+        n.sendToOwner("newSite", {
+          customerName: site.customerName,
+          customerMobile: site.customerMobile,
+          address: site.address,
+          workType: site.workType,
+          partnerName: user.name,
+          partnerMobile: user.mobile,
+        }),
+      );
     return NextResponse.json({ site }, { status: 200 });
   } catch (error) {
     const authStatus = authorizationStatus(error);

@@ -77,6 +77,32 @@ model User {
   bonusesPaid Bonus[] @relation("BonusPaidBy")
   bonusesVoided Bonus[] @relation("BonusVoidedBy")
   reviewedApplications PartnerApplication[] @relation("ApplicationReviewer")
+  sentNotifications Notification[]
+}
+
+enum NotificationType {
+  WHATSAPP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Notification {
+  id String @id @default(cuid())
+  type NotificationType @default(WHATSAPP)
+  recipientMobile String
+  template String
+  data Json
+  waLink String?
+  status NotificationStatus @default(PENDING)
+  sentById String?
+  sentBy User? @relation(fields: [sentById], references: [id])
+  sentAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([status, createdAt])
 }
 
 model PartnerApplication {

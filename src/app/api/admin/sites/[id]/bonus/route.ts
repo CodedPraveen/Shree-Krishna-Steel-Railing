@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Role } from "@prisma/client";
+import { scheduleWhatsApp } from "@/server/notifications/whatsapp";
 import { requireRole, authorizationStatus } from "@/server/auth/authorization";
 import {
   setBonusAmount,
@@ -45,10 +46,10 @@ export async function POST(
     const b = await r.json();
     const result =
       b.action === "pay"
-        ? await payBonus(a, id, b)
+        ? await payBonus(a, id, b, scheduleWhatsApp)
         : b.action === "void"
           ? await voidBonus(a, id, b.reason)
-          : await approveBonus(a, id);
+          : await approveBonus(a, id, scheduleWhatsApp);
     return NextResponse.json({ result });
   } catch (e) {
     const s = authorizationStatus(e);
