@@ -25,7 +25,7 @@ Acceptance: [x] Owner/Admin partner management page lists searchable partners wi
 
 Scope: home page, real photos, testimonials, WhatsApp quote button, admin editing of photos and testimonials.
 
-Acceptance: [x] mobile-first public homepage with header, hero, trust strip, services, recent-work slots, customer steps, testimonials slot, partner section, and footer; [x] typed content module with explicit placeholders for missing real data; [x] English-first i18n-ready copy; [x] WhatsApp/tel link builders; [x] semantic/accessibility smoke test. Remaining Phase 3 acceptance: public pages work on mobile; published content is owner-managed; uploads are protected; quote action reaches the configured WhatsApp destination. Dependencies: real owner content, storage, and content policy.
+Acceptance: [x] mobile-first public homepage with header, hero, trust strip, services, recent-work slots, customer steps, testimonials slot, partner section, and footer; [x] typed content module with explicit placeholders for missing real data; [x] English-first i18n-ready copy; [x] WhatsApp/tel link builders; [x] semantic/accessibility smoke test; [x] Owner/Admin homepage content manager for published photo URLs and testimonials with audit events. Remaining Phase 3 acceptance: public pages work on mobile; uploads are protected; quote action reaches the configured WhatsApp destination. Dependencies: real owner content, storage, and content policy.
 
 ## Phase 4: Partner self-apply with KYC, and automatic WhatsApp notifications
 

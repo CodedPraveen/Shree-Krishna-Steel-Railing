@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { homeContent, phoneLink, whatsappLink } from "@/content/home";
+import { getPublishedHomeContent } from "@/server/content";
 import { messages } from "@/lib/i18n";
 
 const copy = messages.en;
@@ -60,7 +61,10 @@ function TrustItem({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const content = await getPublishedHomeContent();
   return (
     <>
       <header className="border-b border-border bg-ground">
@@ -69,7 +73,7 @@ export default function Home() {
             href="/"
             className="font-heading text-lg font-bold tracking-tight text-ink"
           >
-            {homeContent.shopName}
+            {content.shopName}
           </Link>
           <nav className="hidden items-center gap-6 text-sm font-medium text-secondary md:flex">
             <a href="#services" className="hover:text-accent">
@@ -83,7 +87,7 @@ export default function Home() {
             </a>
           </nav>
           <a
-            href={whatsappLink(homeContent.contact.whatsapp)}
+            href={whatsappLink(content.contact.whatsapp)}
             className="inline-flex min-h-11 items-center rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dark"
           >
             {copy.whatsapp}
@@ -94,7 +98,7 @@ export default function Home() {
         <section className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-24">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
-              {homeContent.shopName}
+              {content.shopName}
             </p>
             <h1 className="mt-4 max-w-xl font-heading text-5xl font-bold leading-[1.02] tracking-tight text-ink sm:text-6xl">
               {copy.heroTitle}
@@ -111,17 +115,14 @@ export default function Home() {
         </section>
         <section aria-label="Trust information" className="bg-ink">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-3 lg:px-8">
-            <TrustItem
-              label={copy.trustYears}
-              value={homeContent.trust.years}
-            />
+            <TrustItem label={copy.trustYears} value={content.trust.years} />
             <TrustItem
               label={copy.trustProjects}
-              value={homeContent.trust.projects}
+              value={content.trust.projects}
             />
             <TrustItem
               label={copy.trustMaterial}
-              value={homeContent.trust.material}
+              value={content.trust.material}
             />
           </div>
         </section>
@@ -130,7 +131,7 @@ export default function Home() {
             {copy.whatWeMake}
           </h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {homeContent.services.map((service, index) => (
+            {content.services.map((service, index) => (
               <article
                 key={service.id}
                 className="rounded-xl border border-border bg-card p-6"
@@ -154,7 +155,7 @@ export default function Home() {
               {copy.recentWork}
             </h2>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {homeContent.work.map((photo) => (
+              {content.work.map((photo) => (
                 <figure key={photo.id}>
                   {photo.src ? (
                     <Image
@@ -199,16 +200,38 @@ export default function Home() {
             ))}
           </div>
         </section>
-        {/* <section className="bg-card">
+        <section className="bg-card">
           <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
             <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">
               {copy.testimonials}
             </h2>
-            <div className="mt-8 rounded-xl border border-dashed border-border p-8 text-secondary">
-              {copy.testimonialPlaceholder}
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {content.testimonials.some((item) => item.quote) ? (
+                content.testimonials.map(
+                  (item) =>
+                    item.quote && (
+                      <blockquote
+                        key={item.id}
+                        className="rounded-xl border border-border p-6"
+                      >
+                        <p className="leading-7 text-secondary">
+                          “{item.quote}”
+                        </p>
+                        <footer className="mt-4 text-sm font-semibold">
+                          {item.name}
+                          {item.area ? ` · ${item.area}` : ""}
+                        </footer>
+                      </blockquote>
+                    ),
+                )
+              ) : (
+                <p className="rounded-xl border border-dashed border-border p-8 text-secondary">
+                  {copy.testimonialPlaceholder}
+                </p>
+              )}
             </div>
           </div>
-        </section> */}
+        </section>
         <section id="partners" className="bg-ink text-white">
           <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-8">
             <div className="max-w-2xl">
@@ -232,7 +255,7 @@ export default function Home() {
       <footer id="contact-details" className="bg-ground">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
           <div>
-            <p className="font-heading font-bold">{homeContent.shopName}</p>
+            <p className="font-heading font-bold">{content.shopName}</p>
             <p className="mt-3 text-sm leading-6 text-secondary">
               {copy.footerNote}
             </p>
@@ -240,7 +263,7 @@ export default function Home() {
           <div>
             <p className="font-semibold">{copy.address}</p>
             <p className="mt-2 text-sm text-secondary">
-              {homeContent.contact.address ?? copy.contactPlaceholder}
+              {content.contact.address ?? copy.contactPlaceholder}
             </p>
           </div>
           <div>
@@ -248,18 +271,18 @@ export default function Home() {
               {copy.phone} / {copy.whatsapp}
             </p>
             <p className="mt-2 text-sm text-secondary">
-              {homeContent.contact.phone ?? copy.contactPlaceholder}
+              {content.contact.phone ?? copy.contactPlaceholder}
             </p>
           </div>
           <div>
             <p className="font-semibold">{copy.workingHours}</p>
             <p className="mt-2 text-sm text-secondary">
-              {homeContent.contact.hours ?? copy.hoursPlaceholder}
+              {content.contact.hours ?? copy.hoursPlaceholder}
             </p>
           </div>
         </div>
         <div className="border-t border-border px-5 py-5 text-center text-xs text-secondary">
-          © {new Date().getFullYear()} {homeContent.shopName}
+          © {new Date().getFullYear()} {content.shopName}
         </div>
       </footer>
       <script
