@@ -31,7 +31,7 @@ Acceptance: [x] mobile-first public homepage with header, hero, trust strip, ser
 
 Scope: public application, owner review, mandatory KYC checks, WhatsApp Business API notifications.
 
-Acceptance: applications remain pending until verified; required checks are enforced; approved templates send the owner notification with all required fields and partner mobile; failures are observable. Dependencies: KYC decision, Meta verification, consent/templates.
+Acceptance: [x] public applications validate/normalize mobile, prevent duplicates, rate-limit by IP, and expose only safe status text; [x] Owner/Admin review creates a verified PARTNER account or stores an internal rejection with audit events. Remaining Phase 4 acceptance: approved templates send automatic owner notifications with all required fields and partner mobile; failures are observable. Dependencies: KYC decision, Meta verification, consent/templates.
 
 ## Phase 5: Help-center AI agent and ads tracking
 

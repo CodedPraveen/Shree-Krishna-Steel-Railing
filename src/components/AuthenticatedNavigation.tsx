@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Role } from "@prisma/client";
 const adminLinks = [
   { href: "/admin/sites", label: "Sites" },
   { href: "/admin/bonuses", label: "Bonuses" },
   { href: "/admin/partners", label: "Partners" },
   { href: "/admin/content", label: "Homepage content" },
+  { href: "/admin/applications", label: "Applications" },
   { href: "/admin/users", label: "Users" },
 ];
 export function navigationLinks(role: Role) {
@@ -24,7 +25,16 @@ export function AuthenticatedNavigation({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const [pendingApplications, setPendingApplications] = useState(0);
   const links = navigationLinks(role);
+  useEffect(() => {
+    if (role === Role.PARTNER) return;
+    void fetch("/api/admin/applications?status=PENDING")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data) setPendingApplications(data.applications.length);
+      });
+  }, [role]);
   return (
     <header className="h-[52px] border-b border-border bg-card sm:h-14">
       <nav
@@ -58,6 +68,12 @@ export function AuthenticatedNavigation({
                 className={`min-h-11 rounded-lg px-3 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-accent ${path.startsWith(link.href) ? "bg-accent/10 text-accent" : "text-secondary hover:text-ink"}`}
               >
                 {link.label}
+                {link.href === "/admin/applications" &&
+                  pendingApplications > 0 && (
+                    <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs text-white">
+                      {pendingApplications}
+                    </span>
+                  )}
               </Link>
             ))}
           </div>

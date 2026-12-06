@@ -14,6 +14,7 @@ describe("admin page authorization regression", () => {
       "src/app/admin/users/page.tsx",
       "src/app/admin/partners/page.tsx",
       "src/app/admin/partners/[id]/page.tsx",
+      "src/app/admin/applications/page.tsx",
     ])
       expect(readFileSync(pagePath, "utf8")).toContain("requireAdminPage");
   });
@@ -28,6 +29,8 @@ describe("admin page authorization regression", () => {
       "src/app/api/admin/sites/[id]/payment/route.ts",
       "src/app/api/admin/sites/[id]/bonus/route.ts",
       "src/app/api/admin/bonuses/route.ts",
+      "src/app/api/admin/applications/route.ts",
+      "src/app/api/admin/applications/[id]/route.ts",
     ])
       expect(readFileSync(routePath, "utf8")).toContain("requireRole");
   });

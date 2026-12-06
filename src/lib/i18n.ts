@@ -1,6 +1,7 @@
 export const messages = {
   en: {
     brand: "SteelRail Partner Platform",
+    shopName: "Shree Krishna Steel Railing",
     loginTitle: "Sign in securely",
     loginIntro: "Use your registered mobile number to receive a one-time code.",
     mobileLabel: "Mobile number",
@@ -55,6 +56,23 @@ export const messages = {
       "Send us a customer. We call them to confirm. When the work is completed and the customer has paid, you receive a bonus decided by the owner, paid in cash or UPI.",
     partnerNote: "Accounts are created by the shop after a quick KYC.",
     partnerLogin: "Partner login",
+    applyAsPartner: "Apply as a partner",
+    applyTitle: "Become a referral partner",
+    applyIntro:
+      "Tell us about yourself and we will call to verify your details.",
+    fullName: "Full name",
+    addressLabel: "Address",
+    heardFrom: "How did you hear about us?",
+    submitApplication: "Submit application",
+    applicationConfirmation:
+      "We will call you to verify. If approved, you will receive a login OTP on this number.",
+    applicationStatus: "Check application status",
+    statusTitle: "Application status",
+    checkStatus: "Check status",
+    statusUnderReview: "Under review",
+    statusApproved: "Approved - you can now log in",
+    statusRejected: "Not approved at this time",
+    applicationNav: "Applications",
     address: "Address",
     phone: "Phone",
     whatsapp: "WhatsApp",

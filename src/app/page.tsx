@@ -249,6 +249,12 @@ export default async function Home() {
             >
               {copy.partnerLogin}
             </Link>
+            <Link
+              href="/apply"
+              className={`${button} border-2 border-white text-white hover:bg-white hover:text-ink lg:w-auto`}
+            >
+              {copy.applyAsPartner}
+            </Link>
           </div>
         </section>
       </main>
