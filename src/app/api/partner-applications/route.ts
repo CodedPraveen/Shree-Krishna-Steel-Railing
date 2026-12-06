@@ -30,9 +30,25 @@ export async function POST(request: NextRequest) {
         { error: INTERNAL_DUPLICATE_MESSAGE },
         { status: 409 },
       );
-    await prisma.partnerApplication.create({
-      data: { ...parsed, mobile },
-    });
+    if (existing) {
+      await prisma.partnerApplication.update({
+        where: { id: existing.id },
+        data: {
+          ...parsed,
+          mobile,
+          status: "PENDING",
+          kycStatus: "PENDING",
+          rejectionReason: null,
+          verificationNotes: null,
+          reviewedById: null,
+          reviewedAt: null,
+        },
+      });
+    } else {
+      await prisma.partnerApplication.create({
+        data: { ...parsed, mobile },
+      });
+    }
     return NextResponse.json(
       { ok: true, whatsappUrl: ownerWhatsAppLink({ ...parsed, mobile }) },
       { status: 201 },
