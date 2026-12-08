@@ -38,6 +38,10 @@ The server sends the question and up to six recent chat messages to Gemini. It s
 
 Launch checklist: [ ] Move the partner-help limit of 20 requests per partner per hour from in-memory storage to Upstash before production.
 
+## Public site URL and SEO
+
+Set `PUBLIC_SITE_URL` (or `NEXT_PUBLIC_SITE_URL`) to the canonical HTTPS URL of the public site. When configured, Next.js emits canonical and Open Graph URLs and the homepage LocalBusiness JSON-LD includes the URL. Phone and address fields are included only when the owner supplies them in `src/content/home.ts`; the site never emits fake contact values.
+
 ## Ads tracking
 
 Set `NEXT_PUBLIC_META_PIXEL_ID` to the Pixel ID from Meta Events Manager and `NEXT_PUBLIC_GOOGLE_TAG_ID` to a Google tag ID (`GT-…` or `G-…`). Each configured script loads after the page is interactive. Confirm events in Events Manager and Google DebugView. Disable Google Analytics’ automatic history-based page views when using the manual page-view events to avoid duplicate counts.
