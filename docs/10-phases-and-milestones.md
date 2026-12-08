@@ -39,6 +39,8 @@ Acceptance: [x] public applications validate/normalize mobile, prevent duplicate
 
 ## Phase 5: Help-center AI agent and ads tracking
 
+Implemented partner help, Meta Pixel and Google tag events, and first-party site attribution for UTM source, medium, and campaign. Consent controls and live event verification are launch tasks.
+
 Scope: floating bottom-right help bubble answering how the website works, fallback to customer care number, Meta Pixel, Google tag, UTM source on leads.
 
 Acceptance: help answers are bounded to approved product knowledge and fall back safely; tracking captures documented attribution with consent behavior. Dependencies: approved help content, customer-care number, analytics IDs/privacy decisions.

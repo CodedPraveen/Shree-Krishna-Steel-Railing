@@ -16,6 +16,7 @@ type Site = {
   workType: string;
   approxLength: string;
   source: string;
+  sourceUtm?: string | null;
   status: string;
   selfReferral: boolean;
   internalOwnerNotes: string | null;
@@ -76,8 +77,13 @@ export function SiteReviewClient({ site }: { site: Site }) {
         {site.customerMobile} · {site.address}
       </p>
       <p className="mt-2">
-        {site.workType} · {site.approxLength} · {site.source}
+        {site.workType} · {site.approxLength}
       </p>
+      <dl className="mt-2 text-sm text-secondary">
+        <dt className="font-semibold">Source</dt>
+        <dd>{site.source}</dd>
+        {site.sourceUtm && <dd className="break-all">{site.sourceUtm}</dd>}
+      </dl>
       <p className="mt-3 font-semibold">
         Partner: {site.partner?.name ?? "No partner"}
       </p>

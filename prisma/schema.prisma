@@ -134,6 +134,7 @@ model Site {
   workType       String
   notes          String?
   source         SiteSource
+  sourceUtm      String?
   status         SiteStatus @default(NEW)
   selfReferral   Boolean  @default(false)
   createdById    String

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { homeContent, phoneLink, whatsappLink } from "@/content/home";
+import { phoneLink, whatsappLink } from "@/content/home";
 import { getPublishedHomeContent } from "@/server/content";
 import { managedPhotoPath } from "@/server/homepage-storage";
 import { messages } from "@/lib/i18n";
@@ -8,28 +8,47 @@ import { messages } from "@/lib/i18n";
 const copy = messages.en;
 const button =
   "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 py-3 text-center font-semibold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300 sm:w-auto";
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  name: homeContent.shopName,
-  description: copy.heroSupport,
-  telephone: homeContent.contact.phone ?? "TODO_OWNER_PHONE",
-  address: homeContent.contact.address ?? "TODO_OWNER_ADDRESS",
-  url: "TODO_PUBLIC_URL",
-};
+function buildJsonLd(
+  content: Awaited<ReturnType<typeof getPublishedHomeContent>>,
+) {
+  const siteUrl =
+    process.env.PUBLIC_SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL;
+  return {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: content.shopName,
+    description: copy.heroSupport,
+    ...(content.contact.phone ? { telephone: content.contact.phone } : {}),
+    ...(content.contact.address
+      ? {
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: content.contact.address,
+          },
+        }
+      : {}),
+    ...(siteUrl ? { url: siteUrl } : {}),
+  };
+}
 
-function ContactLink({ kind }: { kind: "whatsapp" | "phone" }) {
+function ContactLink({
+  content,
+  kind,
+}: {
+  content: Awaited<ReturnType<typeof getPublishedHomeContent>>;
+  kind: "whatsapp" | "phone";
+}) {
   const href =
     kind === "whatsapp"
-      ? whatsappLink(homeContent.contact.whatsapp)
-      : phoneLink(homeContent.contact.phone);
+      ? whatsappLink(content.contact.whatsapp)
+      : phoneLink(content.contact.phone);
   const label = kind === "whatsapp" ? copy.quoteWhatsApp : copy.callUs;
   return (
     <a
       href={href}
       className={`${button} ${kind === "whatsapp" ? "bg-accent text-white hover:bg-accent-dark active:translate-y-px" : "border-2 border-ink text-ink hover:bg-ink hover:text-white"}`}
       aria-label={
-        homeContent.contact.whatsapp || homeContent.contact.phone
+        content.contact.whatsapp || content.contact.phone
           ? label
           : `${label} — ${copy.contactPlaceholder}`
       }
@@ -66,6 +85,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const content = await getPublishedHomeContent();
+  const heroPhoto = content.work.find((photo) => photo.src);
+  const jsonLd = buildJsonLd(content);
   return (
     <>
       <header className="border-b border-border bg-ground">
@@ -108,11 +129,24 @@ export default async function Home() {
               {copy.heroSupport}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ContactLink kind="whatsapp" />
-              <ContactLink kind="phone" />
+              <ContactLink content={content} kind="whatsapp" />
+              <ContactLink content={content} kind="phone" />
             </div>
           </div>
-          <PlaceholderPhoto label={copy.placeholderPhoto} />
+          {heroPhoto?.src ? (
+            <Image
+              src={heroPhoto.src}
+              alt={heroPhoto.alt}
+              width={1000}
+              height={750}
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              unoptimized={!managedPhotoPath(heroPhoto.src)}
+              className="aspect-[4/3] w-full object-cover"
+              priority
+            />
+          ) : (
+            <PlaceholderPhoto label={copy.placeholderPhoto} />
+          )}
         </section>
         <section aria-label="Trust information" className="bg-ink">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-3 lg:px-8">
@@ -277,6 +311,9 @@ export default async function Home() {
             <p className="font-heading font-bold">{content.shopName}</p>
             <p className="mt-3 text-sm leading-6 text-secondary">
               {copy.footerNote}
+            </p>
+            <p className="mt-2 text-sm text-secondary">
+              This site uses cookies for analytics.
             </p>
           </div>
           <div>
